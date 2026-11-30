@@ -68,7 +68,7 @@
                     <!-- Fila de Clientes no Balcão (3 Slots) -->
                     <HBox spacing="15.0" alignment="CENTER" prefHeight="200.0">
                         <!-- Slot 1 -->
-                        <VBox fx:id="boxCliente1" spacing="6.0" styleClass="card-cliente" HBox.hgrow="ALWAYS" alignment="CENTER">
+                        <VBox fx:id="boxCliente1" spacing="4.0" styleClass="card-cliente" HBox.hgrow="ALWAYS" alignment="CENTER">
                             <HBox alignment="CENTER" spacing="8.0">
                                 <ImageView fitHeight="36.0" fitWidth="36.0" preserveRatio="true">
                                     <image>
@@ -77,14 +77,17 @@
                                 </ImageView>
                                 <Label fx:id="lblNomeCliente1" text="Cliente 1" styleClass="label-destaque" />
                             </HBox>
-                            <Label fx:id="lblPedidoCliente1" text="Carregando pedido..." style="-fx-text-fill: #ced6e0; -fx-alignment: center;" wrapText="true" />
+                            <Label fx:id="lblPratoCliente1" text="Carregando prato..."
+                                   style="-fx-text-fill: #f5cd79; -fx-font-weight: bold; -fx-font-size: 14px; -fx-alignment: center;" wrapText="true" />
+                            <Label fx:id="lblIngredientesCliente1" text="Ingredientes..."
+                                   style="-fx-text-fill: #dfe4ea; -fx-font-size: 12px; -fx-alignment: center;" wrapText="true" />
                             <Label text="Paciência:" style="-fx-text-fill: #a4b0be; -fx-font-size: 11px;" />
                             <ProgressBar fx:id="barPaciencia1" prefWidth="240.0" prefHeight="16.0" progress="1.0" />
                             <Button fx:id="btnAtenderCliente1" text="🍽️ Entregar Prato" onAction="#tentarEntregarSlot1" styleClass="btn-sucesso" maxWidth="Infinity" />
                         </VBox>
 
                         <!-- Slot 2 -->
-                        <VBox fx:id="boxCliente2" spacing="6.0" styleClass="card-cliente" HBox.hgrow="ALWAYS" alignment="CENTER">
+                        <VBox fx:id="boxCliente2" spacing="4.0" styleClass="card-cliente" HBox.hgrow="ALWAYS" alignment="CENTER">
                             <HBox alignment="CENTER" spacing="8.0">
                                 <ImageView fitHeight="36.0" fitWidth="36.0" preserveRatio="true">
                                     <image>
@@ -93,14 +96,17 @@
                                 </ImageView>
                                 <Label fx:id="lblNomeCliente2" text="Cliente 2" styleClass="label-destaque" />
                             </HBox>
-                            <Label fx:id="lblPedidoCliente2" text="Carregando pedido..." style="-fx-text-fill: #ced6e0; -fx-alignment: center;" wrapText="true" />
+                            <Label fx:id="lblPratoCliente2" text="Carregando prato..."
+                                   style="-fx-text-fill: #f5cd79; -fx-font-weight: bold; -fx-font-size: 14px; -fx-alignment: center;" wrapText="true" />
+                            <Label fx:id="lblIngredientesCliente2" text="Ingredientes..."
+                                   style="-fx-text-fill: #dfe4ea; -fx-font-size: 12px; -fx-alignment: center;" wrapText="true" />
                             <Label text="Paciência:" style="-fx-text-fill: #a4b0be; -fx-font-size: 11px;" />
                             <ProgressBar fx:id="barPaciencia2" prefWidth="240.0" prefHeight="16.0" progress="1.0" />
                             <Button fx:id="btnAtenderCliente2" text="🍽️ Entregar Prato" onAction="#tentarEntregarSlot2" styleClass="btn-sucesso" maxWidth="Infinity" />
                         </VBox>
 
                         <!-- Slot 3 -->
-                        <VBox fx:id="boxCliente3" spacing="6.0" styleClass="card-cliente" HBox.hgrow="ALWAYS" alignment="CENTER">
+                        <VBox fx:id="boxCliente3" spacing="4.0" styleClass="card-cliente" HBox.hgrow="ALWAYS" alignment="CENTER">
                             <HBox alignment="CENTER" spacing="8.0">
                                 <ImageView fitHeight="36.0" fitWidth="36.0" preserveRatio="true">
                                     <image>
@@ -109,7 +115,10 @@
                                 </ImageView>
                                 <Label fx:id="lblNomeCliente3" text="Cliente 3" styleClass="label-destaque" />
                             </HBox>
-                            <Label fx:id="lblPedidoCliente3" text="Carregando pedido..." style="-fx-text-fill: #ced6e0; -fx-alignment: center;" wrapText="true" />
+                            <Label fx:id="lblPratoCliente3" text="Carregando prato..."
+                                   style="-fx-text-fill: #f5cd79; -fx-font-weight: bold; -fx-font-size: 14px; -fx-alignment: center;" wrapText="true" />
+                            <Label fx:id="lblIngredientesCliente3" text="Ingredientes..."
+                                   style="-fx-text-fill: #dfe4ea; -fx-font-size: 12px; -fx-alignment: center;" wrapText="true" />
                             <Label text="Paciência:" style="-fx-text-fill: #a4b0be; -fx-font-size: 11px;" />
                             <ProgressBar fx:id="barPaciencia3" prefWidth="240.0" prefHeight="16.0" progress="1.0" />
                             <Button fx:id="btnAtenderCliente3" text="🍽️ Entregar Prato" onAction="#tentarEntregarSlot3" styleClass="btn-sucesso" maxWidth="Infinity" />

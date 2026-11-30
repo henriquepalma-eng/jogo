@@ -37,19 +37,22 @@ public class GameplayController implements Initializable {
     // Clientes no Balcão
     @FXML private VBox boxCliente1;
     @FXML private Label lblNomeCliente1;
-    @FXML private Label lblPedidoCliente1;
+    @FXML private Label lblPratoCliente1;
+    @FXML private Label lblIngredientesCliente1;
     @FXML private ProgressBar barPaciencia1;
     @FXML private Button btnAtenderCliente1;
 
     @FXML private VBox boxCliente2;
     @FXML private Label lblNomeCliente2;
-    @FXML private Label lblPedidoCliente2;
+    @FXML private Label lblPratoCliente2;
+    @FXML private Label lblIngredientesCliente2;
     @FXML private ProgressBar barPaciencia2;
     @FXML private Button btnAtenderCliente2;
 
     @FXML private VBox boxCliente3;
     @FXML private Label lblNomeCliente3;
-    @FXML private Label lblPedidoCliente3;
+    @FXML private Label lblPratoCliente3;
+    @FXML private Label lblIngredientesCliente3;
     @FXML private ProgressBar barPaciencia3;
     @FXML private Button btnAtenderCliente3;
 
@@ -178,16 +181,17 @@ public class GameplayController implements Initializable {
     }
 
     private void atualizarVisualClientes() {
-        atualizarSlotVisual(boxCliente1, lblNomeCliente1, lblPedidoCliente1, barPaciencia1, slotsClientes[0]);
-        atualizarSlotVisual(boxCliente2, lblNomeCliente2, lblPedidoCliente2, barPaciencia2, slotsClientes[1]);
-        atualizarSlotVisual(boxCliente3, lblNomeCliente3, lblPedidoCliente3, barPaciencia3, slotsClientes[2]);
+        atualizarSlotVisual(boxCliente1, lblNomeCliente1, lblPratoCliente1, lblIngredientesCliente1, barPaciencia1, slotsClientes[0]);
+        atualizarSlotVisual(boxCliente2, lblNomeCliente2, lblPratoCliente2, lblIngredientesCliente2, barPaciencia2, slotsClientes[1]);
+        atualizarSlotVisual(boxCliente3, lblNomeCliente3, lblPratoCliente3, lblIngredientesCliente3, barPaciencia3, slotsClientes[2]);
     }
 
-    private void atualizarSlotVisual(VBox box, Label lblNome, Label lblPedido, ProgressBar bar, Cliente c) {
+    private void atualizarSlotVisual(VBox box, Label lblNome, Label lblPrato, Label lblIngredientes, ProgressBar bar, Cliente c) {
         if (c != null) {
             box.setDisable(false);
             lblNome.setText(c.getNome());
-            lblPedido.setText(c.getPedido().getNomePrato() + "\n" + String.join(" + ", c.getPedido().getIngredientes()));
+            lblPrato.setText(c.getPedido().getNomePrato());
+            lblIngredientes.setText(String.join(" + ", c.getPedido().getIngredientes()));
             double progresso = c.getProgressoPaciencia();
             bar.setProgress(progresso);
 
@@ -202,6 +206,7 @@ public class GameplayController implements Initializable {
                 boolean tickPiscar = (System.currentTimeMillis() / 250) % 2 == 0;
                 bar.setStyle(tickPiscar ? "-fx-accent: #ff3838;" : "-fx-accent: #5e0b0b;");
                 box.setStyle("-fx-border-color: " + (tickPiscar ? "#ff3838;" : "#5e0b0b;") + " -fx-border-width: 2.5px;");
+                lblPrato.setText("⚠️ " + c.getPedido().getNomePrato());
             }
         }
     }

@@ -4,6 +4,7 @@ import com.mycompany.mavenproject1.App;
 import com.mycompany.mavenproject1.dao.ItemDAO;
 import com.mycompany.mavenproject1.model.Item;
 import com.mycompany.mavenproject1.model.Jogador;
+import com.mycompany.mavenproject1.util.AchievementService;
 import com.mycompany.mavenproject1.util.GameContext;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -72,6 +73,7 @@ public class LojaController implements Initializable {
         if (j != null) {
             if (j.gastarMoedas(selecionado.getPreco())) {
                 itemDAO.adicionarItemInventario(j.getId(), selecionado.getId(), 1);
+                AchievementService.verificarItemComprado(null);
                 context.salvarProgressoJogador();
                 lblMoedasDisponiveis.setText(String.valueOf(j.getMoedas()));
                 lblStatusLoja.setText("Compra realizada com sucesso! " + selecionado.getNome() + " enviado para a despensa.");

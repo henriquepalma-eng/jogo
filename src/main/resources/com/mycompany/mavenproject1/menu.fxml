@@ -95,6 +95,9 @@
                 <Button text="🏆 Ranking de Chefs" onAction="#abrirRanking"
                         prefWidth="380.0" prefHeight="38.0" />
 
+                <Button text="🎖️ Conquistas &amp; Medalhas" onAction="#abrirConquistas"
+                        prefWidth="380.0" prefHeight="38.0" style="-fx-background-color: #f39c12; -fx-text-fill: #1e272e;" />
+
                 <Button text="ℹ️ Créditos" onAction="#abrirCreditos"
                         prefWidth="380.0" prefHeight="38.0" />
 

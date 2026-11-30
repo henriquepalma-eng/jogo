@@ -64,6 +64,35 @@ CREATE TABLE IF NOT EXISTS partidas (
     data_partida TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 7. Tabela de Conquistas (Achievements - Requisito Bônus IFMS)
+CREATE TABLE IF NOT EXISTS conquistas (
+    id SERIAL PRIMARY KEY,
+    chave VARCHAR(50) NOT NULL UNIQUE,
+    nome VARCHAR(100) NOT NULL,
+    descricao TEXT NOT NULL,
+    icone VARCHAR(20) NOT NULL DEFAULT '🎖️',
+    recompensa_moedas INT NOT NULL DEFAULT 50
+);
+
+-- 8. Tabela de Ligação: Conquistas desbloqueadas por cada Jogador
+CREATE TABLE IF NOT EXISTS jogador_conquistas (
+    id SERIAL PRIMARY KEY,
+    jogador_id INT NOT NULL REFERENCES jogadores(id) ON DELETE CASCADE,
+    conquista_id INT NOT NULL REFERENCES conquistas(id) ON DELETE CASCADE,
+    data_desbloqueio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_jogador_conquista UNIQUE (jogador_id, conquista_id)
+);
+
+-- Inserção de Conquistas Padrão
+INSERT INTO conquistas (chave, nome, descricao, icone, recompensa_moedas) VALUES
+('primeiro_prato', 'Primeiro Serviço', 'Entregou com perfeição o primeiro pedido de um cliente.', '🍳', 30),
+('chef_experiente', 'Hora do Rush', 'Atendeu com sucesso 10 clientes durante a carreira.', '⚡', 50),
+('mestre_reputacao', 'Bistrô Famoso', 'Atingiu o Nível 2 de reputação e desbloqueou o Crítico.', '🌟', 80),
+('primeira_melhoria', 'Primeira Reforma', 'Evoluiu pela primeira vez um upgrade do restaurante.', '🔨', 40),
+('cliente_vip', 'Cliente Satisfeito', 'Comprou seu primeiro item ou consumível na loja.', '🛒', 35),
+('estrela_michelin', 'Estrela Michelin Conquistada', 'Derrotou o temido Crítico Gastronômico Anton Gourmet!', '👑', 200)
+ON CONFLICT (chave) DO NOTHING;
+
 -- Inserção de Upgrades Iniciais do Jogo
 INSERT INTO upgrades (chave, nome, descricao, custo_base, nivel_maximo) VALUES
 ('fogao_rapido', 'Fogão Industrial', 'Acelera o tempo de cozimento e preparo dos pratos em 15% por nível.', 100, 5),

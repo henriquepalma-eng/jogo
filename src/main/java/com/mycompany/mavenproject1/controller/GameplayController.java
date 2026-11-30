@@ -6,6 +6,7 @@ import com.mycompany.mavenproject1.model.Cliente;
 import com.mycompany.mavenproject1.model.Jogador;
 import com.mycompany.mavenproject1.model.Partida;
 import com.mycompany.mavenproject1.model.Pedido;
+import com.mycompany.mavenproject1.util.AchievementService;
 import com.mycompany.mavenproject1.util.GameContext;
 import javafx.animation.*;
 import javafx.application.Platform;
@@ -256,6 +257,10 @@ public class GameplayController implements Initializable {
 
             // Animação de pontuação flutuante
             animarPontuacaoFlutuante(boxSlot, moedas, pontos);
+
+            // Verificação de Conquistas (Achievements)
+            AchievementService.verificarPrimeiroPrato(boxSlot);
+            AchievementService.verificarAtendimentos(clientesAtendidosCount, boxSlot);
 
             lblMensagemStatus.setText("✅ Sucesso! Pedido de " + c.getNome() + " entregue com perfeição! (+" + moedas + " Moedas)");
             limparPrato();

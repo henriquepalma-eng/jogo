@@ -4,6 +4,7 @@ import com.mycompany.mavenproject1.App;
 import com.mycompany.mavenproject1.dao.UpgradeDAO;
 import com.mycompany.mavenproject1.model.Jogador;
 import com.mycompany.mavenproject1.model.Upgrade;
+import com.mycompany.mavenproject1.util.AchievementService;
 import com.mycompany.mavenproject1.util.GameContext;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -80,6 +81,7 @@ public class UpgradesController implements Initializable {
             int novoNivel = selecionado.getNivelAtual() + 1;
             selecionado.setNivelAtual(novoNivel);
             upgradeDAO.salvarNivelUpgrade(j.getId(), selecionado.getId(), novoNivel);
+            AchievementService.verificarUpgradeComprado(null);
             context.salvarProgressoJogador();
             context.recarregarUpgrades();
 

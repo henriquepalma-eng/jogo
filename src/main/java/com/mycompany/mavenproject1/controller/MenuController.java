@@ -106,6 +106,11 @@ public class MenuController implements Initializable {
     }
 
     @FXML
+    private void abrirConquistas() throws IOException {
+        App.setRoot("conquistas");
+    }
+
+    @FXML
     private void abrirCreditos() throws IOException {
         App.setRoot("creditos");
     }

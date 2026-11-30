@@ -5,6 +5,7 @@ import com.mycompany.mavenproject1.dao.PartidaDAO;
 import com.mycompany.mavenproject1.model.Jogador;
 import com.mycompany.mavenproject1.model.Partida;
 import com.mycompany.mavenproject1.model.Pedido;
+import com.mycompany.mavenproject1.util.AchievementService;
 import com.mycompany.mavenproject1.util.GameContext;
 import javafx.animation.*;
 import javafx.fxml.FXML;
@@ -198,6 +199,7 @@ public class BossController implements Initializable {
 
             Partida p = new Partida(0, j.getId(), j.getNome(), 2500, 3, 500, true, new Timestamp(System.currentTimeMillis()));
             partidaDAO.salvar(p);
+            AchievementService.verificarVitoriaBoss(painelVitoria);
         }
         painelVitoria.setOpacity(0.0);
         painelVitoria.setVisible(true);

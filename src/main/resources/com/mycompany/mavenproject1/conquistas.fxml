@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.mavenproject1.controller.ConquistasController"
+            prefHeight="700.0" prefWidth="980.0" styleClass="root">
+    
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="18.0" styleClass="card-pane">
+            <BorderPane.margin>
+                <Insets bottom="15.0" left="20.0" right="20.0" top="20.0" />
+            </BorderPane.margin>
+            <children>
+                <ImageView fitHeight="48.0" fitWidth="48.0" preserveRatio="true">
+                    <image>
+                        <Image url="@assets/vitoria_boss.png" />
+                    </image>
+                </ImageView>
+                <VBox spacing="2.0">
+                    <Label text="🎖️ Conquistas &amp; Medalhas do Chef" styleClass="titulo-principal" style="-fx-font-size: 24px;" />
+                    <Label text="Desbloqueie marcos na sua carreira gastronômica e receba bônus em moedas no PostgreSQL." styleClass="subtitulo" />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblTotalDesbloqueado" text="0 de 6 Desbloqueadas" styleClass="label-reputacao" style="-fx-font-size: 16px;" />
+            </children>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="12.0">
+            <BorderPane.margin>
+                <Insets bottom="15.0" left="20.0" right="20.0" />
+            </BorderPane.margin>
+            <children>
+                <TableView fx:id="tabelaConquistas" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colIcone" text="Medalha" prefWidth="90.0" style="-fx-alignment: center;" />
+                        <TableColumn fx:id="colNome" text="Nome da Conquista" prefWidth="230.0" />
+                        <TableColumn fx:id="colDescricao" text="Requisito de Desbloqueio" prefWidth="350.0" />
+                        <TableColumn fx:id="colRecompensa" text="Prêmio (+Moedas)" prefWidth="130.0" style="-fx-alignment: center;" />
+                        <TableColumn fx:id="colStatus" text="Status" prefWidth="130.0" style="-fx-alignment: center;" />
+                        <TableColumn fx:id="colData" text="Data Desbloqueio" prefWidth="150.0" style="-fx-alignment: center;" />
+                    </columns>
+                </TableView>
+            </children>
+        </VBox>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_RIGHT" spacing="15.0">
+            <BorderPane.margin>
+                <Insets bottom="20.0" left="20.0" right="20.0" />
+            </BorderPane.margin>
+            <children>
+                <Button text="🔄 Atualizar Conquistas" onAction="#carregarConquistas" styleClass="btn-info" prefHeight="42.0" prefWidth="200.0" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button text="🏠 Voltar ao Menu Principal" onAction="#voltarAoMenu" styleClass="btn-primario" prefHeight="42.0" prefWidth="220.0" />
+            </children>
+        </HBox>
+    </bottom>
+</BorderPane>

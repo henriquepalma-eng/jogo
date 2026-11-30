@@ -21,8 +21,8 @@ import java.sql.Timestamp;
 import java.util.*;
 
 /**
- * Controller da Tela de Boss / Finalização com Animações e Game Juice.
- * Atende aos requisitos da Seção 4.5 e Seção 11 do Edital IFMS.
+ * Controller da Tela de Boss com Diálogos Naturais e Efeito Typewriter.
+ * Atende aos requisitos da Seção 4.5 e Seção 11 (História Envolvente).
  */
 public class BossController implements Initializable {
 
@@ -35,6 +35,9 @@ public class BossController implements Initializable {
     @FXML private Label lblMensagemCritico;
 
     @FXML private ListView<String> listPratoMontado;
+    @FXML private VBox painelDialogoInicial;
+    @FXML private Label lblTextoDialogo;
+    @FXML private Button btnIniciarAvaliacao;
     @FXML private VBox painelVitoria;
     @FXML private VBox painelDerrota;
 
@@ -42,34 +45,75 @@ public class BossController implements Initializable {
     private final PartidaDAO partidaDAO = new PartidaDAO();
 
     private Timeline bossLoop;
+    private Timeline typewriterTimeline;
     private double tempoRestante = 45.0;
-    private int etapaAtual = 1; // 3 etapas para derrotar o Boss
+    private int etapaAtual = 1;
 
     private final List<String> pratoMontado = new ArrayList<>();
     private final List<Pedido> etapasBoss = new ArrayList<>();
 
+    private final String falaInicial = "Boa noite, Chef. Acompanho o crescimento do seu restaurante e vim avaliar a qualidade dos seus pratos pessoalmente. " +
+            "Vou solicitar três pedidos em sequência. Prepare com atenção à receita e ao tempo de serviço. Quando estiver pronto, podemos começar.";
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         configurarDesafioBoss();
-        iniciarBatalhaBoss();
+        prepararCena();
+        iniciarDialogoComDigitacao();
     }
 
     private void configurarDesafioBoss() {
         etapasBoss.clear();
-        // Etapa 1: Entrada refinada
         etapasBoss.add(new Pedido("1. Salada Gourmet Real", Arrays.asList("Alface", "Tomate", "Queijo", "Molho"), 100, 300, 35));
-        // Etapa 2: Prato Principal Máximo
         etapasBoss.add(new Pedido("2. Grand Burger Imperial", Arrays.asList("Pão", "Hambúrguer", "Hambúrguer", "Queijo", "Tomate", "Molho"), 200, 500, 40));
-        // Etapa 3: Banquete de Gala
         etapasBoss.add(new Pedido("3. Banquete Supremo", Arrays.asList("Pão", "Hambúrguer", "Queijo", "Batata Frita", "Refrigerante"), 300, 800, 45));
     }
 
-    private void iniciarBatalhaBoss() {
+    private void prepararCena() {
         etapaAtual = 1;
         painelVitoria.setVisible(false);
         painelDerrota.setVisible(false);
+        painelDialogoInicial.setVisible(true);
+        painelDialogoInicial.setOpacity(1.0);
         carregarEtapa(etapaAtual);
+    }
 
+    private void iniciarDialogoComDigitacao() {
+        lblTextoDialogo.setText("");
+        if (typewriterTimeline != null) typewriterTimeline.stop();
+
+        final StringBuilder sb = new StringBuilder();
+        final int[] index = {0};
+
+        typewriterTimeline = new Timeline(new KeyFrame(Duration.millis(22), e -> {
+            if (index[0] < falaInicial.length()) {
+                sb.append(falaInicial.charAt(index[0]));
+                lblTextoDialogo.setText(sb.toString());
+                index[0]++;
+            } else {
+                typewriterTimeline.stop();
+            }
+        }));
+        typewriterTimeline.setCycleCount(falaInicial.length());
+        typewriterTimeline.play();
+    }
+
+    @FXML
+    private void iniciarAvaliacao() {
+        if (typewriterTimeline != null) typewriterTimeline.stop();
+
+        FadeTransition ft = new FadeTransition(Duration.millis(350), painelDialogoInicial);
+        ft.setFromValue(1.0);
+        ft.setToValue(0.0);
+        ft.setOnFinished(e -> {
+            painelDialogoInicial.setVisible(false);
+            iniciarContagemBoss();
+        });
+        ft.play();
+    }
+
+    private void iniciarContagemBoss() {
+        lblMensagemCritico.setText("Avaliação em andamento: prepare a entrada com precisão.");
         if (bossLoop != null) bossLoop.stop();
         bossLoop = new Timeline(new KeyFrame(Duration.millis(500), e -> tickBoss()));
         bossLoop.setCycleCount(Timeline.INDEFINITE);
@@ -82,7 +126,6 @@ public class BossController implements Initializable {
         lblNomePratoCritico.setText(pedido.getNomePrato());
         lblIngredientesCritico.setText("Ingredientes Exigidos: " + String.join(" + ", pedido.getIngredientes()));
         tempoRestante = pedido.getTempoMaximo();
-        lblMensagemCritico.setText("O Crítico está aguardando com olhar severo... Não erre!");
         limparBancada();
     }
 
@@ -95,7 +138,7 @@ public class BossController implements Initializable {
         if (progresso < 0.25) {
             boolean tickPiscar = (System.currentTimeMillis() / 250) % 2 == 0;
             barPacienciaBoss.setStyle(tickPiscar ? "-fx-accent: #ff3838;" : "-fx-accent: #5e0b0b;");
-            lblMensagemCritico.setText("⚠️ O Crítico está prestes a reprovar seu restaurante no guia!");
+            lblMensagemCritico.setText("⚠️ Atenção: o tempo de tolerância para esta etapa está quase no fim.");
         } else {
             barPacienciaBoss.setStyle("-fx-accent: #e67e22;");
         }
@@ -129,7 +172,11 @@ public class BossController implements Initializable {
             animarEtapaConcluida();
             if (etapaAtual < 3) {
                 etapaAtual++;
-                lblMensagemCritico.setText("Prato aceito! O Crítico assentiu com a cabeça... Próximo pedido!");
+                if (etapaAtual == 2) {
+                    lblMensagemCritico.setText("A entrada estava correta. Agora vamos ao prato principal.");
+                } else if (etapaAtual == 3) {
+                    lblMensagemCritico.setText("Muito bom. Falta apenas o último pedido para eu concluir o relatório.");
+                }
                 carregarEtapa(etapaAtual);
             } else {
                 vitoriaBoss();
@@ -138,7 +185,7 @@ public class BossController implements Initializable {
             if (cardCritico != null) {
                 aplicarTremorErro(cardCritico);
             }
-            lblMensagemCritico.setText("❌ O Crítico rejeitou seu prato! Receita incorreta! Corrija rápido!");
+            lblMensagemCritico.setText("Receita incorreta. Verifique os ingredientes exigidos e monte novamente.");
         }
     }
 
@@ -175,7 +222,7 @@ public class BossController implements Initializable {
 
     private void animarEtapaConcluida() {
         if (cardCritico == null) return;
-        Label popup = new Label("⭐ PRATO APROVADO! ⭐");
+        Label popup = new Label("⭐ PRATO APROVADO ⭐");
         popup.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2ed573; -fx-effect: dropshadow(one-pass-box, black, 6, 0, 0, 2);");
         cardCritico.getChildren().add(popup);
 
@@ -221,12 +268,14 @@ public class BossController implements Initializable {
 
     @FXML
     private void tentarNovamente() {
-        iniciarBatalhaBoss();
+        prepararCena();
+        iniciarDialogoComDigitacao();
     }
 
     @FXML
     private void voltarAoMenu() throws IOException {
         if (bossLoop != null) bossLoop.stop();
+        if (typewriterTimeline != null) typewriterTimeline.stop();
         App.setRoot("menu");
     }
 }

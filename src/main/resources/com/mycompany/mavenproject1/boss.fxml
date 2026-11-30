@@ -30,11 +30,11 @@
                             <Image url="@assets/vitoria_boss.png" />
                         </image>
                     </ImageView>
-                    <Label text="👑 DESAFIO FINAL: O CRÍTICO GASTRONÔMICO" styleClass="titulo-principal" style="-fx-font-size: 22px; -fx-text-fill: #e67e22;" />
+                    <Label text="👑 AVALIAÇÃO DO CRÍTICO GASTRONÔMICO" styleClass="titulo-principal" style="-fx-font-size: 22px; -fx-text-fill: #e67e22;" />
                     <Region HBox.hgrow="ALWAYS" />
                     <Label text="⏱️ Tempo Restante:" styleClass="label-destaque" />
                     <Label fx:id="lblTempoBoss" text="45s" styleClass="label-destaque" style="-fx-text-fill: #ff4757; -fx-font-size: 22px;" />
-                    <Button text="↩ Desistir" onAction="#voltarAoMenu" style="-fx-background-color: #57606f;" />
+                    <Button text="↩ Voltar ao Menu" onAction="#voltarAoMenu" style="-fx-background-color: #57606f;" />
                 </children>
             </HBox>
         </top>
@@ -55,8 +55,8 @@
                                 </image>
                             </ImageView>
                             <VBox spacing="2.0">
-                                <Label text="🧐 Anton Gourmet (Crítico Michelin)" styleClass="titulo-principal" style="-fx-font-size: 19px;" />
-                                <Label fx:id="lblMensagemCritico" text="O Crítico aguarda em silêncio..." style="-fx-text-fill: #eccc68; -fx-font-weight: bold;" />
+                                <Label text="Anton Gourmet (Avaliador Michelin)" styleClass="titulo-principal" style="-fx-font-size: 19px;" />
+                                <Label fx:id="lblMensagemCritico" text="Aguardando início do serviço..." style="-fx-text-fill: #eccc68; -fx-font-weight: bold;" />
                             </VBox>
                             <Region HBox.hgrow="ALWAYS" />
                             <Label fx:id="lblFaseBoss" text="ETAPA 1 DE 3: ENTRADA" style="-fx-text-fill: #ffa502; -fx-font-weight: bold; -fx-font-size: 16px;" />
@@ -64,7 +64,7 @@
                         
                         <Label fx:id="lblNomePratoCritico" text="1. Salada Gourmet Real" styleClass="label-destaque" style="-fx-font-size: 16px; -fx-text-fill: #2ed573;" />
                         <Label fx:id="lblIngredientesCritico" text="Ingredientes: Alface + Tomate + Queijo + Molho" style="-fx-text-fill: #ced6e0; -fx-font-size: 14px;" />
-                        <Label text="Paciência do Crítico:" style="-fx-text-fill: #a4b0be; -fx-font-size: 12px;" />
+                        <Label text="Tempo de Tolerância do Crítico:" style="-fx-text-fill: #a4b0be; -fx-font-size: 12px;" />
                         <ProgressBar fx:id="barPacienciaBoss" prefHeight="20.0" progress="1.0" maxWidth="Infinity" />
                     </VBox>
 
@@ -72,7 +72,7 @@
                     <HBox spacing="15.0" VBox.vgrow="ALWAYS">
                         <!-- Prateleira de Ingredientes -->
                         <VBox spacing="10.0" styleClass="card-pane" HBox.hgrow="ALWAYS">
-                            <Label text="🥩 Selecione os Ingredientes Especiais:" styleClass="label-destaque" />
+                            <Label text="🥩 Selecione os Ingredientes Exigidos:" styleClass="label-destaque" />
                             <HBox spacing="10.0" alignment="CENTER">
                                 <Button text="Pão" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
                                 <Button text="Hambúrguer" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
@@ -89,7 +89,7 @@
 
                         <!-- Montagem e Envio -->
                         <VBox spacing="10.0" styleClass="card-pane" prefWidth="330.0">
-                            <Label text="🍽️ Prato do Crítico:" styleClass="label-destaque" />
+                            <Label text="🍽️ Prato a Servir:" styleClass="label-destaque" />
                             <ListView fx:id="listPratoMontado" prefHeight="140.0" />
                             <HBox spacing="10.0">
                                 <Button text="Limpar" onAction="#limparBancada" styleClass="btn-primario" prefWidth="90.0" />
@@ -102,30 +102,54 @@
         </center>
     </BorderPane>
 
-    <!-- Overlay Vitória Boss com Imagem de Campeão -->
+    <!-- Overlay Diálogo Inicial Realista e Efeito de Digitação -->
+    <VBox fx:id="painelDialogoInicial" alignment="CENTER" spacing="18.0" visible="true"
+          style="-fx-background-color: rgba(15, 20, 26, 0.96); -fx-padding: 35px;">
+        <VBox alignment="CENTER" spacing="14.0" maxWidth="620.0" styleClass="card-menu-center">
+            <HBox alignment="CENTER_LEFT" spacing="15.0">
+                <ImageView fitHeight="70.0" fitWidth="70.0" preserveRatio="true">
+                    <image>
+                        <Image url="@assets/boss.png" />
+                    </image>
+                </ImageView>
+                <VBox spacing="2.0">
+                    <Label text="Anton Gourmet" styleClass="titulo-principal" style="-fx-font-size: 20px;" />
+                    <Label text="Avaliador e Crítico Gastronômico" style="-fx-text-fill: #ffa502; -fx-font-size: 13px;" />
+                </VBox>
+            </HBox>
+            <Label fx:id="lblTextoDialogo" text="Preparando avaliação..." wrapText="true"
+                   style="-fx-text-fill: #f1f2f6; -fx-font-size: 15px; -fx-line-spacing: 4px; -fx-padding: 8 0 8 0;" />
+            <Button fx:id="btnIniciarAvaliacao" text="▶ Iniciar Avaliação" onAction="#iniciarAvaliacao"
+                    styleClass="btn-sucesso" prefWidth="250.0" prefHeight="44.0" />
+        </VBox>
+    </VBox>
+
+    <!-- Overlay Vitória Boss com Fala Natural -->
     <VBox fx:id="painelVitoria" alignment="CENTER" spacing="15.0" visible="false"
-          style="-fx-background-color: rgba(20, 24, 30, 0.96); -fx-padding: 30px;">
-        <ImageView fitHeight="150.0" fitWidth="150.0" preserveRatio="true">
+          style="-fx-background-color: rgba(15, 20, 26, 0.96); -fx-padding: 30px;">
+        <ImageView fitHeight="140.0" fitWidth="140.0" preserveRatio="true">
             <image>
                 <Image url="@assets/vitoria_boss.png" />
             </image>
         </ImageView>
-        <Label text="🏆 VOCÊ CONQUISTOU A ESTRELA MICHELIN!" styleClass="titulo-principal" style="-fx-text-fill: #ffa502;" />
-        <Label text="O Crítico Anton Gourmet ficou impressionado com a perfeição dos seus pratos!" styleClass="subtitulo" />
-        <Label text="+2500 Pontos de Prestígio | +500 Moedas de Ouro" styleClass="label-reputacao" style="-fx-font-size: 20px;" />
-        <Button text="🏠 Voltar ao Menu Principal com Glória" onAction="#voltarAoMenu" styleClass="btn-sucesso" prefWidth="320.0" prefHeight="45.0" />
+        <Label text="🏆 AVALIAÇÃO CONCLUÍDA: ESTRELA MICHELIN CONQUISTADA" styleClass="titulo-principal" style="-fx-text-fill: #ffa502; -fx-font-size: 20px;" />
+        <Label text="&quot;Excelente trabalho, Chef. A precisão dos ingredientes e o tempo de serviço atenderam plenamente ao padrão exigido. Seu bistrô recebe a nossa recomendação máxima. Meus parabéns.&quot;"
+               styleClass="subtitulo" wrapText="true" maxWidth="600.0" style="-fx-alignment: center; -fx-text-alignment: center;" />
+        <Label text="+2500 Pontos de Prestígio | +500 Moedas de Ouro" styleClass="label-reputacao" style="-fx-font-size: 18px;" />
+        <Button text="🏠 Voltar ao Menu Principal" onAction="#voltarAoMenu" styleClass="btn-sucesso" prefWidth="280.0" prefHeight="45.0" />
     </VBox>
 
-    <!-- Overlay Derrota Boss com Imagem de Reprovado -->
+    <!-- Overlay Derrota Boss com Fala Natural -->
     <VBox fx:id="painelDerrota" alignment="CENTER" spacing="15.0" visible="false"
-          style="-fx-background-color: rgba(20, 24, 30, 0.96); -fx-padding: 30px;">
-        <ImageView fitHeight="140.0" fitWidth="140.0" preserveRatio="true">
+          style="-fx-background-color: rgba(15, 20, 26, 0.96); -fx-padding: 30px;">
+        <ImageView fitHeight="130.0" fitWidth="130.0" preserveRatio="true">
             <image>
                 <Image url="@assets/derrota_boss.png" />
             </image>
         </ImageView>
-        <Label text="❌ O CRÍTICO REPROVOU O RESTAURANTE!" styleClass="titulo-principal" style="-fx-text-fill: #ff4757;" />
-        <Label text="O tempo esgotou antes de você entregar os pratos exigidos." styleClass="subtitulo" />
+        <Label text="❌ AVALIAÇÃO ENCERRADA: RECOMENDAÇÃO NÃO ATINGIDA" styleClass="titulo-principal" style="-fx-text-fill: #ff4757; -fx-font-size: 20px;" />
+        <Label text="&quot;Infelizmente não foi o suficiente hoje. O tempo de espera excedeu o limite tolerável. Recomendo alinhar a agilidade da cozinha antes de solicitar uma nova avaliação.&quot;"
+               styleClass="subtitulo" wrapText="true" maxWidth="600.0" style="-fx-alignment: center; -fx-text-alignment: center;" />
         <HBox spacing="15.0" alignment="CENTER">
             <Button text="🔄 Tentar Novamente" onAction="#tentarNovamente" styleClass="btn-alerta" prefWidth="180.0" prefHeight="45.0" />
             <Button text="🏠 Voltar ao Menu" onAction="#voltarAoMenu" styleClass="btn-info" prefWidth="160.0" prefHeight="45.0" />

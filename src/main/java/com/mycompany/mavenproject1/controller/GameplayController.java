@@ -7,11 +7,11 @@ import com.mycompany.mavenproject1.model.Jogador;
 import com.mycompany.mavenproject1.model.Partida;
 import com.mycompany.mavenproject1.model.Pedido;
 import com.mycompany.mavenproject1.util.GameContext;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
+import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
@@ -22,8 +22,8 @@ import java.sql.Timestamp;
 import java.util.*;
 
 /**
- * Controller da Tela de Gameplay (Ciclo da Run).
- * Atende aos requisitos da Seção 4.2 do Edital IFMS.
+ * Controller da Tela de Gameplay com Efeitos Visuais e Micro-Animações.
+ * Atende aos requisitos da Seção 4.2 e Seção 11 (Bônus de Animações).
  */
 public class GameplayController implements Initializable {
 
@@ -138,6 +138,14 @@ public class GameplayController implements Initializable {
         if (System.currentTimeMillis() % 1000 < 550) {
             tempoRestanteSegundos--;
             lblTempo.setText(tempoRestanteSegundos + "s");
+            
+            // Efeito visual no timer nos últimos 10 segundos
+            if (tempoRestanteSegundos <= 10) {
+                lblTempo.setStyle("-fx-text-fill: #ff3838; -fx-font-size: 24px; -fx-font-weight: bold;");
+            } else {
+                lblTempo.setStyle("-fx-text-fill: #ff4757; -fx-font-size: 20px; -fx-font-weight: bold;");
+            }
+
             if (tempoRestanteSegundos <= 0) {
                 finalizarRun();
             }
@@ -184,10 +192,15 @@ public class GameplayController implements Initializable {
 
             if (progresso > 0.6) {
                 bar.setStyle("-fx-accent: #2ecc71;"); // Verde
-            } else if (progresso > 0.3) {
+                box.setStyle("-fx-border-color: #747d8c; -fx-border-width: 1.5px;");
+            } else if (progresso > 0.25) {
                 bar.setStyle("-fx-accent: #f39c12;"); // Laranja
+                box.setStyle("-fx-border-color: #f39c12; -fx-border-width: 1.5px;");
             } else {
-                bar.setStyle("-fx-accent: #e74c3c;"); // Vermelho
+                // Alerta Crítico Piscante!
+                boolean tickPiscar = (System.currentTimeMillis() / 250) % 2 == 0;
+                bar.setStyle(tickPiscar ? "-fx-accent: #ff3838;" : "-fx-accent: #5e0b0b;");
+                box.setStyle("-fx-border-color: " + (tickPiscar ? "#ff3838;" : "#5e0b0b;") + " -fx-border-width: 2.5px;");
             }
         }
     }
@@ -202,6 +215,7 @@ public class GameplayController implements Initializable {
     private void adicionarIngrediente(javafx.event.ActionEvent event) {
         if (event.getSource() instanceof Button) {
             Button btn = (Button) event.getSource();
+            animarCliqueBotao(btn);
             String ingrediente = btn.getText();
             pratoAtual.add(ingrediente);
             listPratoMontado.getItems().add("➕ " + ingrediente);
@@ -210,6 +224,9 @@ public class GameplayController implements Initializable {
 
     @FXML
     private void limparPrato() {
+        if (btnLimparPrato != null) {
+            animarCliqueBotao(btnLimparPrato);
+        }
         pratoAtual.clear();
         listPratoMontado.getItems().clear();
         lblMensagemStatus.setText("Prato limpo! Monte os ingredientes da receita.");
@@ -226,6 +243,8 @@ public class GameplayController implements Initializable {
         Cliente c = slotsClientes[slot];
         if (c == null) return;
 
+        VBox boxSlot = (slot == 0) ? boxCliente1 : (slot == 1) ? boxCliente2 : boxCliente3;
+
         if (c.getPedido().verificarReceita(pratoAtual)) {
             // Sucesso!
             int moedas = (int) (c.getPedido().getRecompensaMoedas() * bonusGorjeta);
@@ -235,13 +254,72 @@ public class GameplayController implements Initializable {
             pontuacaoTotal += pontos;
             clientesAtendidosCount++;
 
+            // Animação de pontuação flutuante
+            animarPontuacaoFlutuante(boxSlot, moedas, pontos);
+
             lblMensagemStatus.setText("✅ Sucesso! Pedido de " + c.getNome() + " entregue com perfeição! (+" + moedas + " Moedas)");
             limparPrato();
             gerarNovoCliente(slot);
             atualizarPlacar();
         } else {
+            // Tremor de erro visual na caixa do cliente
+            aplicarTremorErro(boxSlot);
             lblMensagemStatus.setText("❌ Ops! A receita que você montou não combina com o pedido desse cliente!");
         }
+    }
+
+    // ==========================================
+    // SISTEMA DE ANIMAÇÕES VISUAIS (GAME JUICE)
+    // ==========================================
+
+    private void animarCliqueBotao(Button btn) {
+        ScaleTransition st = new ScaleTransition(Duration.millis(80), btn);
+        st.setToX(0.90);
+        st.setToY(0.90);
+        st.setAutoReverse(true);
+        st.setCycleCount(2);
+        st.play();
+    }
+
+    private void aplicarTremorErro(Node node) {
+        TranslateTransition t1 = new TranslateTransition(Duration.millis(40), node);
+        t1.setByX(-10);
+        TranslateTransition t2 = new TranslateTransition(Duration.millis(40), node);
+        t2.setByX(20);
+        TranslateTransition t3 = new TranslateTransition(Duration.millis(40), node);
+        t3.setByX(-20);
+        TranslateTransition t4 = new TranslateTransition(Duration.millis(40), node);
+        t4.setByX(10);
+        SequentialTransition seq = new SequentialTransition(t1, t2, t3, t4);
+        seq.play();
+
+        String estiloOriginal = node.getStyle();
+        node.setStyle(estiloOriginal + "; -fx-border-color: #ff3838; -fx-border-width: 2.5px;");
+        Timeline flash = new Timeline(new KeyFrame(Duration.millis(350), e -> node.setStyle(estiloOriginal)));
+        flash.play();
+    }
+
+    private void animarPontuacaoFlutuante(VBox container, int moedas, int pontos) {
+        Label popup = new Label("+" + moedas + " 💰 (+" + pontos + " ⭐)");
+        popup.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #ffd32a; -fx-effect: dropshadow(one-pass-box, black, 6, 0, 0, 2);");
+        container.getChildren().add(popup);
+
+        TranslateTransition tt = new TranslateTransition(Duration.millis(850), popup);
+        tt.setByY(-35);
+
+        FadeTransition ft = new FadeTransition(Duration.millis(850), popup);
+        ft.setFromValue(1.0);
+        ft.setToValue(0.0);
+
+        ScaleTransition st = new ScaleTransition(Duration.millis(300), popup);
+        st.setFromX(0.7);
+        st.setFromY(0.7);
+        st.setToX(1.15);
+        st.setToY(1.15);
+
+        ParallelTransition pt = new ParallelTransition(tt, ft, st);
+        pt.setOnFinished(e -> container.getChildren().remove(popup));
+        pt.play();
     }
 
     private void finalizarRun() {
@@ -258,12 +336,18 @@ public class GameplayController implements Initializable {
             partidaDAO.salvar(partida);
         }
 
-        // Exibir painel de resultados
+        // Exibir painel de resultados com animação de fade in
         lblResumoTitulo.setText("FIM DO TURNO DE TRABALHO!");
         lblResumoPontos.setText("Pontuação: " + pontuacaoTotal);
         lblResumoMoedas.setText("Moedas Ganhas: +" + moedasGanhasRun);
         lblResumoClientes.setText("Clientes Atendidos: " + clientesAtendidosCount);
+        painelFimRun.setOpacity(0.0);
         painelFimRun.setVisible(true);
+
+        FadeTransition ftModal = new FadeTransition(Duration.millis(400), painelFimRun);
+        ftModal.setFromValue(0.0);
+        ftModal.setToValue(1.0);
+        ftModal.play();
     }
 
     @FXML

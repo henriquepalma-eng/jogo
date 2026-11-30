@@ -47,7 +47,7 @@
                 </BorderPane.margin>
                 <children>
                     <!-- Cartão do Boss / Anton Gourmet com Imagem do Crítico -->
-                    <VBox spacing="8.0" styleClass="card-cliente" style="-fx-border-color: #e67e22; -fx-border-width: 2px;">
+                    <VBox fx:id="cardCritico" spacing="8.0" styleClass="card-cliente" style="-fx-border-color: #e67e22; -fx-border-width: 2px;">
                         <HBox alignment="CENTER_LEFT" spacing="15.0">
                             <ImageView fitHeight="60.0" fitWidth="60.0" preserveRatio="true">
                                 <image>

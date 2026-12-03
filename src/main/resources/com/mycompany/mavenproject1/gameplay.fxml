@@ -48,6 +48,7 @@
                     <Label fx:id="lblClientesAtendidos" text="0" styleClass="label-destaque" style="-fx-text-fill: #1e90ff;" />
 
                     <Region HBox.hgrow="ALWAYS" />
+                    <Button fx:id="btnSom" text="🔊 Som" onAction="#alternarSom" style="-fx-background-color: #3d4554;" />
                     <Button text="📦 Despensa (Stage)" onAction="#abrirInventario" styleClass="btn-info" />
                     <Button text="↩ Desistir" onAction="#voltarAoMenu" style="-fx-background-color: #57606f;" />
                 </children>

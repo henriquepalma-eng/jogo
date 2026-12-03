@@ -34,6 +34,7 @@
                     <Region HBox.hgrow="ALWAYS" />
                     <Label text="⏱️ Tempo Restante:" styleClass="label-destaque" />
                     <Label fx:id="lblTempoBoss" text="45s" styleClass="label-destaque" style="-fx-text-fill: #ff4757; -fx-font-size: 22px;" />
+                    <Button fx:id="btnSom" text="🔊 Som" onAction="#alternarSom" style="-fx-background-color: #3d4554;" />
                     <Button text="↩ Voltar ao Menu" onAction="#voltarAoMenu" style="-fx-background-color: #57606f;" />
                 </children>
             </HBox>

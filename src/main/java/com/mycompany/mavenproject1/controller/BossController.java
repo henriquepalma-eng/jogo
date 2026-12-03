@@ -7,6 +7,7 @@ import com.mycompany.mavenproject1.model.Partida;
 import com.mycompany.mavenproject1.model.Pedido;
 import com.mycompany.mavenproject1.util.AchievementService;
 import com.mycompany.mavenproject1.util.GameContext;
+import com.mycompany.mavenproject1.util.SoundManager;
 import javafx.animation.*;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -37,6 +38,7 @@ public class BossController implements Initializable {
     @FXML private Label lblIngredientesCritico;
     @FXML private ProgressBar barPacienciaBoss;
     @FXML private Label lblMensagemCritico;
+    @FXML private Button btnSom;
 
     @FXML private ListView<String> listPratoMontado;
     @FXML private Button btnIng1, btnIng2, btnIng3, btnIng4, btnIng5, btnIng6, btnIng7, btnIng8;
@@ -66,6 +68,7 @@ public class BossController implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         configurarDesafioBoss();
         configurarAtalhosTeclado();
+        atualizarBotaoSom();
         prepararCena();
         iniciarDialogoComDigitacao();
     }
@@ -223,6 +226,7 @@ public class BossController implements Initializable {
 
     private void adicionarIngredientePorBotao(Button btn) {
         animarCliqueBotao(btn);
+        SoundManager.playIngrediente();
         String ingrediente = btn.getUserData() != null ? btn.getUserData().toString() : btn.getText();
         pratoMontado.add(ingrediente);
         listPratoMontado.getItems().add("✨ " + ingrediente);
@@ -240,6 +244,7 @@ public class BossController implements Initializable {
         if (pedidoAtual.verificarReceita(pratoMontado)) {
             animarEtapaConcluida();
             if (etapaAtual < 3) {
+                SoundManager.playSucesso();
                 etapaAtual++;
                 if (etapaAtual == 2) {
                     lblMensagemCritico.setText("A entrada estava correta. Agora vamos ao prato principal.");
@@ -254,6 +259,7 @@ public class BossController implements Initializable {
             if (cardCritico != null) {
                 aplicarTremorErro(cardCritico);
             }
+            SoundManager.playErro();
             lblMensagemCritico.setText("Receita incorreta. Verifique os ingredientes exigidos e monte novamente.");
         }
     }
@@ -307,6 +313,7 @@ public class BossController implements Initializable {
 
     private void vitoriaBoss() {
         if (bossLoop != null) bossLoop.stop();
+        SoundManager.playVitoria();
         Jogador j = context.getJogadorLogado();
         if (j != null) {
             j.adicionarMoedas(500);
@@ -327,6 +334,7 @@ public class BossController implements Initializable {
 
     private void derrotaBoss() {
         if (bossLoop != null) bossLoop.stop();
+        SoundManager.playDerrota();
         painelDerrota.setOpacity(0.0);
         painelDerrota.setVisible(true);
         FadeTransition ft = new FadeTransition(Duration.millis(400), painelDerrota);
@@ -346,5 +354,17 @@ public class BossController implements Initializable {
         if (bossLoop != null) bossLoop.stop();
         if (typewriterTimeline != null) typewriterTimeline.stop();
         App.setRoot("menu");
+    }
+
+    @FXML
+    private void alternarSom() {
+        SoundManager.toggleMute();
+        atualizarBotaoSom();
+    }
+
+    private void atualizarBotaoSom() {
+        if (btnSom != null) {
+            btnSom.setText(SoundManager.isMuted() ? "🔇 Mudo" : "🔊 Som");
+        }
     }
 }

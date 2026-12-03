@@ -8,6 +8,7 @@ import com.mycompany.mavenproject1.model.Partida;
 import com.mycompany.mavenproject1.model.Pedido;
 import com.mycompany.mavenproject1.util.AchievementService;
 import com.mycompany.mavenproject1.util.GameContext;
+import com.mycompany.mavenproject1.util.SoundManager;
 import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -38,6 +39,7 @@ public class GameplayController implements Initializable {
     @FXML private Label lblMoedasRun;
     @FXML private Label lblClientesAtendidos;
     @FXML private Label lblMensagemStatus;
+    @FXML private Button btnSom;
 
     // Clientes no Balcão
     @FXML private VBox boxCliente1;
@@ -95,6 +97,7 @@ public class GameplayController implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         carregarEfeitosUpgrades();
         configurarAtalhosTeclado();
+        atualizarBotaoSom();
         iniciarNovaRun();
     }
 
@@ -197,6 +200,7 @@ public class GameplayController implements Initializable {
             if (c != null && !c.isAtendido() && !c.isDesistiu()) {
                 c.decrementarPaciencia(delta);
                 if (c.isDesistiu()) {
+                    SoundManager.playClienteSaiu();
                     lblMensagemStatus.setText("Um cliente cansou de esperar e foi embora!");
                     gerarNovoCliente(i);
                 }
@@ -209,8 +213,9 @@ public class GameplayController implements Initializable {
             lblTempo.setText(tempoRestanteSegundos + "s");
             
             // Efeito visual no timer nos últimos 10 segundos
-            if (tempoRestanteSegundos <= 10) {
+            if (tempoRestanteSegundos <= 10 && tempoRestanteSegundos > 0) {
                 lblTempo.setStyle("-fx-text-fill: #ff3838; -fx-font-size: 24px; -fx-font-weight: bold;");
+                SoundManager.playTicTac();
             } else {
                 lblTempo.setStyle("-fx-text-fill: #ff4757; -fx-font-size: 20px; -fx-font-weight: bold;");
             }
@@ -291,6 +296,7 @@ public class GameplayController implements Initializable {
 
     private void adicionarIngredientePorBotao(Button btn) {
         animarCliqueBotao(btn);
+        SoundManager.playIngrediente();
         String ingrediente = btn.getUserData() != null ? btn.getUserData().toString() : btn.getText();
         pratoAtual.add(ingrediente);
         listPratoMontado.getItems().add("➕ " + ingrediente);
@@ -328,8 +334,9 @@ public class GameplayController implements Initializable {
             pontuacaoTotal += pontos;
             clientesAtendidosCount++;
 
-            // Animação de pontuação flutuante
+            // Animação de pontuação flutuante e som de sucesso
             animarPontuacaoFlutuante(boxSlot, moedas, pontos);
+            SoundManager.playSucesso();
 
             // Verificação de Conquistas (Achievements)
             AchievementService.verificarPrimeiroPrato(boxSlot);
@@ -340,8 +347,9 @@ public class GameplayController implements Initializable {
             gerarNovoCliente(slot);
             atualizarPlacar();
         } else {
-            // Tremor de erro visual na caixa do cliente
+            // Tremor de erro visual na caixa do cliente e som de erro
             aplicarTremorErro(boxSlot);
+            SoundManager.playErro();
             lblMensagemStatus.setText("❌ Ops! A receita que você montou não combina com o pedido desse cliente!");
         }
     }
@@ -402,6 +410,7 @@ public class GameplayController implements Initializable {
 
     private void finalizarRun() {
         if (gameLoop != null) gameLoop.stop();
+        SoundManager.playVitoria();
 
         Jogador jogador = context.getJogadorLogado();
         if (jogador != null) {
@@ -448,5 +457,17 @@ public class GameplayController implements Initializable {
     @FXML
     private void abrirInventario() {
         App.abrirInventario();
+    }
+
+    @FXML
+    private void alternarSom() {
+        SoundManager.toggleMute();
+        atualizarBotaoSom();
+    }
+
+    private void atualizarBotaoSom() {
+        if (btnSom != null) {
+            btnSom.setText(SoundManager.isMuted() ? "🔇 Mudo" : "🔊 Som");
+        }
     }
 }

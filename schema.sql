@@ -95,10 +95,10 @@ ON CONFLICT (chave) DO NOTHING;
 
 -- Inserção de Upgrades Iniciais do Jogo
 INSERT INTO upgrades (chave, nome, descricao, custo_base, nivel_maximo) VALUES
-('fogao_rapido', 'Fogão Industrial', 'Acelera o tempo de cozimento e preparo dos pratos em 15% por nível.', 100, 5),
-('paciencia_cliente', 'Ambiente Confortável', 'Aumenta a paciência inicial dos clientes do restaurante em 20%.', 80, 5),
-('gorjeta_extra', 'Charme do Garçom', 'Aumenta o valor das gorjetas recebidas em 25% por nível.', 120, 5),
-('capacidade_mesas', 'Expansão do Salão', 'Permite atender mais clientes simultaneamente na tela de jogo.', 150, 3)
+('fogao_rapido', 'Fogão Industrial', 'Acelera o tempo de cozimento e preparo dos pratos em 15% por nível.', 45, 5),
+('paciencia_cliente', 'Ambiente Confortável', 'Aumenta a paciência inicial dos clientes do restaurante em 20%.', 35, 5),
+('gorjeta_extra', 'Charme do Garçom', 'Aumenta o valor das gorjetas recebidas em 25% por nível.', 50, 5),
+('capacidade_mesas', 'Expansão do Salão', 'Permite atender mais clientes simultaneamente na tela de jogo.', 70, 3)
 ON CONFLICT (chave) DO NOTHING;
 
 -- Inserção de Itens Iniciais da Loja / Inventário

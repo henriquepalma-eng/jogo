@@ -13,7 +13,11 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
@@ -28,6 +32,7 @@ import java.util.*;
  */
 public class GameplayController implements Initializable {
 
+    @FXML private StackPane rootPane;
     @FXML private Label lblTempo;
     @FXML private Label lblPontuacao;
     @FXML private Label lblMoedasRun;
@@ -59,6 +64,7 @@ public class GameplayController implements Initializable {
     // Bancada de Montagem
     @FXML private ListView<String> listPratoMontado;
     @FXML private Button btnLimparPrato;
+    @FXML private Button btnIng1, btnIng2, btnIng3, btnIng4, btnIng5, btnIng6, btnIng7, btnIng8;
 
     // Painel de Fim de Run
     @FXML private VBox painelFimRun;
@@ -88,7 +94,66 @@ public class GameplayController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         carregarEfeitosUpgrades();
+        configurarAtalhosTeclado();
         iniciarNovaRun();
+    }
+
+    private void configurarAtalhosTeclado() {
+        if (rootPane == null) return;
+        final javafx.event.EventHandler<KeyEvent> keyFilter = this::tratarTeclaPressionada;
+        rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (oldScene != null) {
+                oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, keyFilter);
+            }
+            if (newScene != null) {
+                newScene.addEventFilter(KeyEvent.KEY_PRESSED, keyFilter);
+            }
+        });
+    }
+
+    private void tratarTeclaPressionada(KeyEvent event) {
+        if (painelFimRun != null && painelFimRun.isVisible()) {
+            return;
+        }
+        KeyCode code = event.getCode();
+        Button btnIngrediente = null;
+
+        switch (code) {
+            case DIGIT1: case NUMPAD1: btnIngrediente = btnIng1; break;
+            case DIGIT2: case NUMPAD2: btnIngrediente = btnIng2; break;
+            case DIGIT3: case NUMPAD3: btnIngrediente = btnIng3; break;
+            case DIGIT4: case NUMPAD4: btnIngrediente = btnIng4; break;
+            case DIGIT5: case NUMPAD5: btnIngrediente = btnIng5; break;
+            case DIGIT6: case NUMPAD6: btnIngrediente = btnIng6; break;
+            case DIGIT7: case NUMPAD7: btnIngrediente = btnIng7; break;
+            case DIGIT8: case NUMPAD8: btnIngrediente = btnIng8; break;
+            case Q:
+                if (btnAtenderCliente1 != null) animarCliqueBotao(btnAtenderCliente1);
+                entregarPedido(0);
+                event.consume();
+                return;
+            case W:
+                if (btnAtenderCliente2 != null) animarCliqueBotao(btnAtenderCliente2);
+                entregarPedido(1);
+                event.consume();
+                return;
+            case E:
+                if (btnAtenderCliente3 != null) animarCliqueBotao(btnAtenderCliente3);
+                entregarPedido(2);
+                event.consume();
+                return;
+            case SPACE: case DELETE: case BACK_SPACE:
+                limparPrato();
+                event.consume();
+                return;
+            default:
+                return;
+        }
+
+        if (btnIngrediente != null) {
+            adicionarIngredientePorBotao(btnIngrediente);
+            event.consume();
+        }
     }
 
     private void carregarEfeitosUpgrades() {
@@ -220,12 +285,15 @@ public class GameplayController implements Initializable {
     @FXML
     private void adicionarIngrediente(javafx.event.ActionEvent event) {
         if (event.getSource() instanceof Button) {
-            Button btn = (Button) event.getSource();
-            animarCliqueBotao(btn);
-            String ingrediente = btn.getText();
-            pratoAtual.add(ingrediente);
-            listPratoMontado.getItems().add("➕ " + ingrediente);
+            adicionarIngredientePorBotao((Button) event.getSource());
         }
+    }
+
+    private void adicionarIngredientePorBotao(Button btn) {
+        animarCliqueBotao(btn);
+        String ingrediente = btn.getUserData() != null ? btn.getUserData().toString() : btn.getText();
+        pratoAtual.add(ingrediente);
+        listPratoMontado.getItems().add("➕ " + ingrediente);
     }
 
     @FXML

@@ -12,6 +12,9 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
@@ -26,6 +29,7 @@ import java.util.*;
  */
 public class BossController implements Initializable {
 
+    @FXML private StackPane rootPane;
     @FXML private VBox cardCritico;
     @FXML private Label lblFaseBoss;
     @FXML private Label lblTempoBoss;
@@ -35,6 +39,9 @@ public class BossController implements Initializable {
     @FXML private Label lblMensagemCritico;
 
     @FXML private ListView<String> listPratoMontado;
+    @FXML private Button btnIng1, btnIng2, btnIng3, btnIng4, btnIng5, btnIng6, btnIng7, btnIng8;
+    @FXML private Button btnLimpar;
+    @FXML private Button btnServirCritico;
     @FXML private VBox painelDialogoInicial;
     @FXML private Label lblTextoDialogo;
     @FXML private Button btnIniciarAvaliacao;
@@ -58,8 +65,67 @@ public class BossController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         configurarDesafioBoss();
+        configurarAtalhosTeclado();
         prepararCena();
         iniciarDialogoComDigitacao();
+    }
+
+    private void configurarAtalhosTeclado() {
+        if (rootPane == null) return;
+        final javafx.event.EventHandler<KeyEvent> keyFilter = this::tratarTeclaPressionada;
+        rootPane.sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (oldScene != null) {
+                oldScene.removeEventFilter(KeyEvent.KEY_PRESSED, keyFilter);
+            }
+            if (newScene != null) {
+                newScene.addEventFilter(KeyEvent.KEY_PRESSED, keyFilter);
+            }
+        });
+    }
+
+    private void tratarTeclaPressionada(KeyEvent event) {
+        if ((painelVitoria != null && painelVitoria.isVisible()) ||
+            (painelDerrota != null && painelDerrota.isVisible())) {
+            return;
+        }
+        if (painelDialogoInicial != null && painelDialogoInicial.isVisible()) {
+            if (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE) {
+                iniciarAvaliacao();
+                event.consume();
+            }
+            return;
+        }
+
+        KeyCode code = event.getCode();
+        Button btnIngrediente = null;
+
+        switch (code) {
+            case DIGIT1: case NUMPAD1: btnIngrediente = btnIng1; break;
+            case DIGIT2: case NUMPAD2: btnIngrediente = btnIng2; break;
+            case DIGIT3: case NUMPAD3: btnIngrediente = btnIng3; break;
+            case DIGIT4: case NUMPAD4: btnIngrediente = btnIng4; break;
+            case DIGIT5: case NUMPAD5: btnIngrediente = btnIng5; break;
+            case DIGIT6: case NUMPAD6: btnIngrediente = btnIng6; break;
+            case DIGIT7: case NUMPAD7: btnIngrediente = btnIng7; break;
+            case DIGIT8: case NUMPAD8: btnIngrediente = btnIng8; break;
+            case SPACE: case DELETE: case BACK_SPACE:
+                if (btnLimpar != null) animarCliqueBotao(btnLimpar);
+                limparBancada();
+                event.consume();
+                return;
+            case ENTER:
+                if (btnServirCritico != null) animarCliqueBotao(btnServirCritico);
+                servirAoCritico();
+                event.consume();
+                return;
+            default:
+                return;
+        }
+
+        if (btnIngrediente != null) {
+            adicionarIngredientePorBotao(btnIngrediente);
+            event.consume();
+        }
     }
 
     private void configurarDesafioBoss() {
@@ -151,12 +217,15 @@ public class BossController implements Initializable {
     @FXML
     private void adicionarIngrediente(javafx.event.ActionEvent event) {
         if (event.getSource() instanceof Button) {
-            Button btn = (Button) event.getSource();
-            animarCliqueBotao(btn);
-            String ingrediente = btn.getText();
-            pratoMontado.add(ingrediente);
-            listPratoMontado.getItems().add("✨ " + ingrediente);
+            adicionarIngredientePorBotao((Button) event.getSource());
         }
+    }
+
+    private void adicionarIngredientePorBotao(Button btn) {
+        animarCliqueBotao(btn);
+        String ingrediente = btn.getUserData() != null ? btn.getUserData().toString() : btn.getText();
+        pratoMontado.add(ingrediente);
+        listPratoMontado.getItems().add("✨ " + ingrediente);
     }
 
     @FXML

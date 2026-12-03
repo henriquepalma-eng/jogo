@@ -3,7 +3,6 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
@@ -54,7 +53,7 @@
 
     <!-- Centro: Logo Oficial e Menu Principal de Botões -->
     <center>
-        <VBox alignment="CENTER" spacing="10.0" maxWidth="500.0" styleClass="card-menu-center">
+        <VBox alignment="CENTER" spacing="11.0" maxWidth="500.0" styleClass="card-menu-center">
             <BorderPane.margin>
                 <Insets bottom="10.0" top="5.0" />
             </BorderPane.margin>
@@ -67,41 +66,35 @@
                 </ImageView>
                 <Label text="Desafio Gastronômico e Gestão de Restaurante" styleClass="subtitulo" />
 
-                <!-- Configuração rápida do Nome do Chef -->
-                <HBox alignment="CENTER" spacing="10.0" style="-fx-padding: 5 0 5 0;">
-                    <children>
-                        <TextField fx:id="txtNomeChef" promptText="Digite seu nome de Chef..." prefWidth="250.0"
-                                   style="-fx-background-color: #2f3542; -fx-text-fill: white; -fx-font-size: 13px; -fx-padding: 7px;" />
-                        <Button text="Alterar" onAction="#alterarNomeChef" styleClass="btn-info" />
-                    </children>
-                </HBox>
+                <!-- Espaçamento -->
+                <Region prefHeight="8.0" />
 
-                <!-- Botões de Navegação -->
-                <Button text="▶ Iniciar Turno (Jogar)" onAction="#abrirGameplay"
+                <!-- Botões de Navegação Diretos -->
+                <Button text="Jogar" onAction="#abrirGameplay"
                         prefWidth="380.0" prefHeight="44.0" styleClass="btn-primario" />
 
-                <Button text="🔨 Melhorias do Restaurante (Upgrades)" onAction="#abrirUpgrades"
+                <Button text="Melhorias" onAction="#abrirUpgrades"
                         prefWidth="380.0" prefHeight="38.0" styleClass="btn-sucesso" />
 
-                <Button text="🛒 Loja de Ingredientes e Utensílios" onAction="#abrirLoja"
+                <Button text="Loja" onAction="#abrirLoja"
                         prefWidth="380.0" prefHeight="38.0" styleClass="btn-alerta" />
 
-                <Button text="📦 Despensa e Inventário (Janela Separada)" onAction="#abrirInventario"
+                <Button text="Inventário" onAction="#abrirInventario"
                         prefWidth="380.0" prefHeight="38.0" styleClass="btn-info" />
 
-                <Button fx:id="btnBoss" text="🔒 Boss: O Crítico Gastronômico" onAction="#abrirBoss"
+                <Button fx:id="btnBoss" text="🔒 O Crítico (Nível 10)" onAction="#abrirBoss"
                         prefWidth="380.0" prefHeight="38.0" />
 
-                <Button text="🏆 Ranking de Chefs" onAction="#abrirRanking"
+                <Button text="Ranking" onAction="#abrirRanking"
                         prefWidth="380.0" prefHeight="38.0" />
 
-                <Button text="🎖️ Conquistas &amp; Medalhas" onAction="#abrirConquistas"
+                <Button text="Conquistas" onAction="#abrirConquistas"
                         prefWidth="380.0" prefHeight="38.0" style="-fx-background-color: #f39c12; -fx-text-fill: #1e272e;" />
 
-                <Button text="ℹ️ Créditos" onAction="#abrirCreditos"
+                <Button text="Créditos" onAction="#abrirCreditos"
                         prefWidth="380.0" prefHeight="38.0" />
 
-                <Button text="❌ Encerrar Jogo" onAction="#encerrarJogo"
+                <Button text="Sair" onAction="#encerrarJogo"
                         prefWidth="380.0" prefHeight="35.0" style="-fx-background-color: #3d4554;" />
             </children>
         </VBox>

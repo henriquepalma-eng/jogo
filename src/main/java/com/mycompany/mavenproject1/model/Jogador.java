@@ -75,8 +75,8 @@ public class Jogador {
 
     public void adicionarReputacao(int valor) {
         this.pontosReputacao += valor;
-        // Evolução de nível a cada 200 pontos de reputação
-        this.nivel = Math.max(1, (this.pontosReputacao / 200) + 1);
+        // Evolução de nível mais dinâmica (mini evoluções) a cada 30 pontos até o nível 10 do Boss
+        this.nivel = Math.max(1, (this.pontosReputacao / 30) + 1);
     }
 
     public boolean gastarReputacao(int valor) {

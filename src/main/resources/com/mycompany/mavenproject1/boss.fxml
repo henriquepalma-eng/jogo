@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<StackPane fx:id="rootPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.mycompany.mavenproject1.controller.BossController"
            prefHeight="700.0" prefWidth="980.0" styleClass="bg-boss">
 
@@ -72,28 +72,98 @@
                     <HBox spacing="15.0" VBox.vgrow="ALWAYS">
                         <!-- Prateleira de Ingredientes -->
                         <VBox spacing="10.0" styleClass="card-pane" HBox.hgrow="ALWAYS">
-                            <Label text="🥩 Selecione os Ingredientes Exigidos:" styleClass="label-destaque" />
+                            <Label text="🥩 Selecione os Ingredientes Exigidos (Clique ou use as teclas 1–8):" styleClass="label-destaque" />
                             <HBox spacing="10.0" alignment="CENTER">
-                                <Button text="Pão" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
-                                <Button text="Hambúrguer" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
-                                <Button text="Queijo" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
-                                <Button text="Alface" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
+                                <Button fx:id="btnIng1" userData="Pão" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="135.0" prefHeight="48.0">
+                                    <graphic>
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                            <Label text="1" styleClass="keycap-badge" />
+                                            <Label text="Pão" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
+                                <Button fx:id="btnIng2" userData="Hambúrguer" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="135.0" prefHeight="48.0">
+                                    <graphic>
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                            <Label text="2" styleClass="keycap-badge" />
+                                            <Label text="Hambúrguer" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
+                                <Button fx:id="btnIng3" userData="Queijo" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="135.0" prefHeight="48.0">
+                                    <graphic>
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                            <Label text="3" styleClass="keycap-badge" />
+                                            <Label text="Queijo" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
+                                <Button fx:id="btnIng4" userData="Alface" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="135.0" prefHeight="48.0">
+                                    <graphic>
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                            <Label text="4" styleClass="keycap-badge" />
+                                            <Label text="Alface" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
                             </HBox>
                             <HBox spacing="10.0" alignment="CENTER">
-                                <Button text="Tomate" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
-                                <Button text="Molho" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
-                                <Button text="Batata Frita" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
-                                <Button text="Refrigerante" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="110.0" prefHeight="45.0" />
+                                <Button fx:id="btnIng5" userData="Tomate" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="135.0" prefHeight="48.0">
+                                    <graphic>
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                            <Label text="5" styleClass="keycap-badge" />
+                                            <Label text="Tomate" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
+                                <Button fx:id="btnIng6" userData="Molho" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="135.0" prefHeight="48.0">
+                                    <graphic>
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                            <Label text="6" styleClass="keycap-badge" />
+                                            <Label text="Molho" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
+                                <Button fx:id="btnIng7" userData="Batata Frita" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="135.0" prefHeight="48.0">
+                                    <graphic>
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                            <Label text="7" styleClass="keycap-badge" />
+                                            <Label text="Batata Frita" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
+                                <Button fx:id="btnIng8" userData="Refrigerante" onAction="#adicionarIngrediente" styleClass="btn-ingrediente" prefWidth="135.0" prefHeight="48.0">
+                                    <graphic>
+                                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                            <Label text="8" styleClass="keycap-badge" />
+                                            <Label text="Refrigerante" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
                             </HBox>
                         </VBox>
 
                         <!-- Montagem e Envio -->
-                        <VBox spacing="10.0" styleClass="card-pane" prefWidth="330.0">
+                        <VBox spacing="10.0" styleClass="card-pane" prefWidth="350.0">
                             <Label text="🍽️ Prato a Servir:" styleClass="label-destaque" />
                             <ListView fx:id="listPratoMontado" prefHeight="140.0" />
                             <HBox spacing="10.0">
-                                <Button text="Limpar" onAction="#limparBancada" styleClass="btn-primario" prefWidth="90.0" />
-                                <Button text="⭐ Servir ao Crítico" onAction="#servirAoCritico" styleClass="btn-sucesso" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                                <Button fx:id="btnLimpar" onAction="#limparBancada" styleClass="btn-primario" prefWidth="130.0">
+                                    <graphic>
+                                        <HBox alignment="CENTER" spacing="6.0">
+                                            <Label text="ESPAÇO" styleClass="keycap-badge-acao" />
+                                            <Label text="Limpar" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
+                                <Button fx:id="btnServirCritico" onAction="#servirAoCritico" styleClass="btn-sucesso" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                                    <graphic>
+                                        <HBox alignment="CENTER" spacing="6.0">
+                                            <Label text="ENTER" styleClass="keycap-badge-acao" />
+                                            <Label text="⭐ Servir" style="-fx-text-fill: #1e272e; -fx-font-weight: bold; -fx-font-size: 13px;" />
+                                        </HBox>
+                                    </graphic>
+                                </Button>
                             </HBox>
                         </VBox>
                     </HBox>

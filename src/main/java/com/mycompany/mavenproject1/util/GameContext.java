@@ -54,8 +54,8 @@ public class GameContext {
 
     public boolean isBossDesbloqueado() {
         if (jogadorLogado == null) return false;
-        // Boss desbloqueia a partir do nível 2 ou 200 pontos de reputação
-        return jogadorLogado.getNivel() >= 2 || jogadorLogado.getPontosReputacao() >= 200;
+        // Boss desbloqueia a partir do nível 10
+        return jogadorLogado.getNivel() >= 10;
     }
 
     public void salvarProgressoJogador() {

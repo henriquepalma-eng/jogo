@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS jogador_conquistas (
 INSERT INTO conquistas (chave, nome, descricao, icone, recompensa_moedas) VALUES
 ('primeiro_prato', 'Primeiro Serviço', 'Entregou com perfeição o primeiro pedido de um cliente.', '🍳', 30),
 ('chef_experiente', 'Hora do Rush', 'Atendeu com sucesso 10 clientes durante a carreira.', '⚡', 50),
-('mestre_reputacao', 'Bistrô Famoso', 'Atingiu o Nível 2 de reputação e desbloqueou o Crítico.', '🌟', 80),
+('mestre_reputacao', 'Bistrô Famoso', 'Atingiu o Nível 10 de reputação e desbloqueou o Crítico.', '🌟', 80),
 ('primeira_melhoria', 'Primeira Reforma', 'Evoluiu pela primeira vez um upgrade do restaurante.', '🔨', 40),
 ('cliente_vip', 'Cliente Satisfeito', 'Comprou seu primeiro item ou consumível na loja.', '🛒', 35),
 ('estrela_michelin', 'Estrela Michelin Conquistada', 'Derrotou o temido Crítico Gastronômico Anton Gourmet!', '👑', 200)

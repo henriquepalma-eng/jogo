@@ -55,22 +55,32 @@ public class BossController implements Initializable {
 
     private Timeline bossLoop;
     private Timeline typewriterTimeline;
-    private double tempoRestante = 45.0;
+    private static final double TEMPO_TOTAL_AVALIACAO = 90.0;
+    private double tempoRestante = TEMPO_TOTAL_AVALIACAO;
     private int etapaAtual = 1;
 
     private final List<String> pratoMontado = new ArrayList<>();
     private final List<Pedido> etapasBoss = new ArrayList<>();
 
     private final String falaInicial = "Boa noite, Chef. Acompanho o crescimento do seu restaurante e vim avaliar a qualidade dos seus pratos pessoalmente. " +
-            "Vou solicitar três pedidos em sequência. Prepare com atenção à receita e ao tempo de serviço. Quando estiver pronto, podemos começar.";
+            "Vou solicitar seis pedidos especiais em sequência dentro de 90 segundos. Prepare com atenção à receita e ao tempo de serviço. Quando estiver pronto, podemos começar.";
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         configurarDesafioBoss();
         configurarAtalhosTeclado();
+        desativarFocoBotoes();
         atualizarBotaoSom();
         prepararCena();
         iniciarDialogoComDigitacao();
+    }
+
+    private void desativarFocoBotoes() {
+        Button[] botoes = {btnIng1, btnIng2, btnIng3, btnIng4, btnIng5, btnIng6, btnIng7, btnIng8, btnLimpar, btnServirCritico};
+        for (Button b : botoes) {
+            if (b != null) b.setFocusTraversable(false);
+        }
+        if (listPratoMontado != null) listPratoMontado.setFocusTraversable(false);
     }
 
     private void configurarAtalhosTeclado() {
@@ -133,13 +143,19 @@ public class BossController implements Initializable {
 
     private void configurarDesafioBoss() {
         etapasBoss.clear();
-        etapasBoss.add(new Pedido("1. Salada Gourmet Real", Arrays.asList("Alface", "Tomate", "Queijo", "Molho"), 100, 300, 35));
-        etapasBoss.add(new Pedido("2. Grand Burger Imperial", Arrays.asList("Pão", "Hambúrguer", "Hambúrguer", "Queijo", "Tomate", "Molho"), 200, 500, 40));
-        etapasBoss.add(new Pedido("3. Banquete Supremo", Arrays.asList("Pão", "Hambúrguer", "Queijo", "Batata Frita", "Refrigerante"), 300, 800, 45));
+        etapasBoss.add(new Pedido("1. Entrada Crocante", Arrays.asList("Alface", "Tomate", "Queijo", "Molho"), 30, 150, TEMPO_TOTAL_AVALIACAO));
+        etapasBoss.add(new Pedido("2. Duplo Cheddar Real", Arrays.asList("Pão", "Hambúrguer", "Hambúrguer", "Queijo", "Queijo"), 40, 200, TEMPO_TOTAL_AVALIACAO));
+        etapasBoss.add(new Pedido("3. Porção Especial & Refri", Arrays.asList("Batata Frita", "Batata Frita", "Molho", "Refrigerante"), 45, 220, TEMPO_TOTAL_AVALIACAO));
+        etapasBoss.add(new Pedido("4. Sanduíche Triplo da Casa", Arrays.asList("Pão", "Pão", "Hambúrguer", "Hambúrguer", "Queijo", "Alface", "Tomate"), 60, 300, TEMPO_TOTAL_AVALIACAO));
+        etapasBoss.add(new Pedido("5. Combo Imperial", Arrays.asList("Pão", "Hambúrguer", "Hambúrguer", "Queijo", "Molho", "Batata Frita", "Refrigerante"), 70, 350, TEMPO_TOTAL_AVALIACAO));
+        etapasBoss.add(new Pedido("6. Obra-Prima do Chef", Arrays.asList("Pão", "Pão", "Hambúrguer", "Hambúrguer", "Hambúrguer", "Queijo", "Queijo", "Molho"), 100, 500, TEMPO_TOTAL_AVALIACAO));
     }
 
     private void prepararCena() {
         etapaAtual = 1;
+        tempoRestante = TEMPO_TOTAL_AVALIACAO;
+        lblTempoBoss.setText(String.format("%.0fs", tempoRestante));
+        barPacienciaBoss.setProgress(1.0);
         painelVitoria.setVisible(false);
         painelDerrota.setVisible(false);
         painelDialogoInicial.setVisible(true);
@@ -191,17 +207,16 @@ public class BossController implements Initializable {
 
     private void carregarEtapa(int etapa) {
         Pedido pedido = etapasBoss.get(etapa - 1);
-        lblFaseBoss.setText("ETAPA " + etapa + " DE 3: AVALIAÇÃO DO CRÍTICO");
+        lblFaseBoss.setText("ETAPA " + etapa + " DE " + etapasBoss.size() + ": SEQUÊNCIA DO CRÍTICO");
         lblNomePratoCritico.setText(pedido.getNomePrato());
         lblIngredientesCritico.setText("Ingredientes Exigidos: " + String.join(" + ", pedido.getIngredientes()));
-        tempoRestante = pedido.getTempoMaximo();
         limparBancada();
     }
 
     private void tickBoss() {
         tempoRestante -= 0.5;
         lblTempoBoss.setText(String.format("%.0fs", Math.max(0, tempoRestante)));
-        double progresso = Math.max(0, tempoRestante / etapasBoss.get(etapaAtual - 1).getTempoMaximo());
+        double progresso = Math.max(0, tempoRestante / TEMPO_TOTAL_AVALIACAO);
         barPacienciaBoss.setProgress(progresso);
 
         if (progresso < 0.25) {
@@ -242,15 +257,11 @@ public class BossController implements Initializable {
     private void servirAoCritico() {
         Pedido pedidoAtual = etapasBoss.get(etapaAtual - 1);
         if (pedidoAtual.verificarReceita(pratoMontado)) {
-            animarEtapaConcluida();
-            if (etapaAtual < 3) {
+            animarEtapaConcluida(etapaAtual);
+            if (etapaAtual < etapasBoss.size()) {
                 SoundManager.playSucesso();
                 etapaAtual++;
-                if (etapaAtual == 2) {
-                    lblMensagemCritico.setText("A entrada estava correta. Agora vamos ao prato principal.");
-                } else if (etapaAtual == 3) {
-                    lblMensagemCritico.setText("Muito bom. Falta apenas o último pedido para eu concluir o relatório.");
-                }
+                lblMensagemCritico.setText("Prato " + (etapaAtual - 1) + "/" + etapasBoss.size() + " aprovado! Próximo pedido na sequência!");
                 carregarEtapa(etapaAtual);
             } else {
                 vitoriaBoss();
@@ -295,9 +306,9 @@ public class BossController implements Initializable {
         flash.play();
     }
 
-    private void animarEtapaConcluida() {
+    private void animarEtapaConcluida(int etapaAprovada) {
         if (cardCritico == null) return;
-        Label popup = new Label("⭐ PRATO APROVADO ⭐");
+        Label popup = new Label("⭐ PRATO " + etapaAprovada + "/" + etapasBoss.size() + " APROVADO! ⭐");
         popup.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2ed573; -fx-effect: dropshadow(one-pass-box, black, 6, 0, 0, 2);");
         cardCritico.getChildren().add(popup);
 

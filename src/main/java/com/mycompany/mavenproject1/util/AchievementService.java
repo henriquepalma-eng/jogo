@@ -66,11 +66,11 @@ public class AchievementService {
         }
     }
 
-    public static void verificarReputacaoNivel2(Pane containerAlerta) {
+    public static void verificarReputacaoNivel10(Pane containerAlerta) {
         Jogador j = GameContext.getInstance().getJogadorLogado();
-        if (j != null && j.getNivel() >= 2) {
+        if (j != null && j.getNivel() >= 10) {
             if (conquistaDAO.desbloquearConquista(j.getId(), "mestre_reputacao")) {
-                exibirBannerConquista(containerAlerta, "🌟 Conquista: Bistrô Famoso (+80 Moedas)!");
+                exibirBannerConquista(containerAlerta, "🌟 Conquista: Bistrô Famoso - Nível 10 (+80 Moedas)!");
                 j.adicionarMoedas(80);
             }
         }

@@ -79,6 +79,9 @@ public class GameplayController implements Initializable {
 
     // Painel de Fim de Run
     @FXML private VBox painelFimRun;
+    @FXML private VBox boxLevelUp;
+    @FXML private Label lblLevelUpTitulo;
+    @FXML private Label lblLevelUpSubtitulo;
     @FXML private Label lblResumoTitulo;
     @FXML private Label lblResumoPontos;
     @FXML private Label lblResumoMoedas;
@@ -114,8 +117,19 @@ public class GameplayController implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         carregarEfeitosUpgrades();
         configurarAtalhosTeclado();
+        desativarFocoBotoes();
         atualizarBotaoSom();
         iniciarNovaRun();
+    }
+
+    private void desativarFocoBotoes() {
+        Button[] botoes = {btnIng1, btnIng2, btnIng3, btnIng4, btnIng5, btnIng6, btnIng7, btnIng8,
+                btnAtenderCliente1, btnAtenderCliente2, btnAtenderCliente3, btnLimparPrato,
+                btnUsarCafe, btnUsarSobremesa, btnUsarTempero, btnSom};
+        for (Button b : botoes) {
+            if (b != null) b.setFocusTraversable(false);
+        }
+        if (listPratoMontado != null) listPratoMontado.setFocusTraversable(false);
     }
 
     private void configurarAtalhosTeclado() {
@@ -316,11 +330,11 @@ public class GameplayController implements Initializable {
 
     private List<Pedido> criarCardapio() {
         List<Pedido> lista = new ArrayList<>();
-        lista.add(new Pedido("Hambúrguer Simples", Arrays.asList("Pão", "Hambúrguer", "Alface"), 20, 50, 18));
-        lista.add(new Pedido("Cheeseburger Completo", Arrays.asList("Pão", "Hambúrguer", "Queijo", "Tomate"), 30, 80, 20));
-        lista.add(new Pedido("Combo Duplo", Arrays.asList("Pão", "Hambúrguer", "Queijo", "Batata Frita"), 40, 100, 22));
-        lista.add(new Pedido("Super Lanche Mestre", Arrays.asList("Pão", "Hambúrguer", "Queijo", "Alface", "Tomate", "Molho"), 55, 150, 25));
-        lista.add(new Pedido("Batata & Refrigerante", Arrays.asList("Batata Frita", "Refrigerante"), 18, 40, 15));
+        lista.add(new Pedido("Hambúrguer Simples", Arrays.asList("Pão", "Hambúrguer", "Alface"), 10, 40, 18));
+        lista.add(new Pedido("Cheeseburger Completo", Arrays.asList("Pão", "Hambúrguer", "Queijo", "Tomate"), 14, 60, 20));
+        lista.add(new Pedido("Combo Duplo", Arrays.asList("Pão", "Hambúrguer", "Queijo", "Batata Frita"), 18, 80, 22));
+        lista.add(new Pedido("Super Lanche Mestre", Arrays.asList("Pão", "Hambúrguer", "Queijo", "Alface", "Tomate", "Molho"), 24, 110, 25));
+        lista.add(new Pedido("Batata & Refrigerante", Arrays.asList("Batata Frita", "Refrigerante"), 8, 30, 15));
         return lista;
     }
 
@@ -402,13 +416,14 @@ public class GameplayController implements Initializable {
         if (c.getPedido().verificarReceita(pratoAtual)) {
             // Sucesso! Incrementa combo e calcula multiplicadores
             comboAtual++;
-            double multCombo = 1.0 + Math.min(comboAtual - 1, 4) * 0.25;
-            double multRush = (tempoRestanteSegundos <= 20) ? 2.0 : 1.0;
+            double multComboMoedas = 1.0 + Math.min(comboAtual - 1, 4) * 0.10;
+            double multComboPontos = 1.0 + Math.min(comboAtual - 1, 4) * 0.20;
+            double multRush = (tempoRestanteSegundos <= 20) ? 1.5 : 1.0;
             double multTempero = temperoDouradoAtivo ? 2.0 : 1.0;
             double multCafe = (cafeSegundosRestantes > 0) ? 2.0 : 1.0;
 
-            int moedas = (int) Math.round(c.getPedido().getRecompensaMoedas() * bonusGorjeta * multCombo * multRush * multTempero);
-            int pontos = (int) Math.round(c.getPedido().getRecompensaPontos() * bonusVelocidade * multCombo * multCafe);
+            int moedas = (int) Math.round(c.getPedido().getRecompensaMoedas() * bonusGorjeta * multComboMoedas * multRush * multTempero);
+            int pontos = (int) Math.round(c.getPedido().getRecompensaPontos() * bonusVelocidade * multComboPontos * multCafe);
 
             if (temperoDouradoAtivo) {
                 temperoDouradoAtivo = false;
@@ -500,15 +515,58 @@ public class GameplayController implements Initializable {
         if (gameLoop != null) gameLoop.stop();
         SoundManager.playVitoria();
 
+        int nivelAnterior = 1;
+        int nivelNovo = 1;
+
         Jogador jogador = context.getJogadorLogado();
         if (jogador != null) {
+            nivelAnterior = jogador.getNivel();
             jogador.adicionarMoedas(moedasGanhasRun);
-            jogador.adicionarReputacao(pontuacaoTotal / 10);
+            jogador.adicionarReputacao(pontuacaoTotal / 15);
+            nivelNovo = jogador.getNivel();
             context.salvarProgressoJogador();
 
             // Salvar no banco PostgreSQL
             Partida partida = new Partida(0, jogador.getId(), jogador.getNome(), pontuacaoTotal, clientesAtendidosCount, moedasGanhasRun, false, new Timestamp(System.currentTimeMillis()));
             partidaDAO.salvar(partida);
+        }
+
+        // Configurar animação de subida de nível ou desbloqueio do Boss (Nível 10)
+        if (boxLevelUp != null) {
+            if (nivelNovo > nivelAnterior) {
+                boxLevelUp.setVisible(true);
+                boxLevelUp.setManaged(true);
+
+                if (nivelAnterior < 10 && nivelNovo >= 10) {
+                    boxLevelUp.setStyle("-fx-background-color: rgba(230, 126, 34, 0.28); -fx-border-color: #ffa502; -fx-border-width: 2.5px; -fx-border-radius: 10px; -fx-background-radius: 10px; -fx-padding: 12px 20px; -fx-effect: dropshadow(three-pass-box, #ffa502, 14, 0.4, 0, 0);");
+                    lblLevelUpTitulo.setText("👑 NÍVEL 10 ALCANÇADO — CRÍTICO DESBLOQUEADO!");
+                    lblLevelUpTitulo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #ffa502;");
+                    lblLevelUpSubtitulo.setText("Anton Gourmet chegou! Acesse 'O Crítico' no Menu Principal!");
+                    AchievementService.verificarReputacaoNivel10(rootPane);
+                } else {
+                    boxLevelUp.setStyle("-fx-background-color: rgba(46, 213, 115, 0.18); -fx-border-color: #2ed573; -fx-border-width: 2px; -fx-border-radius: 10px; -fx-background-radius: 10px; -fx-padding: 10px 18px;");
+                    lblLevelUpTitulo.setText("⬆️ SUBIU DE NÍVEL! (Nível " + nivelAnterior + " ➔ Nível " + nivelNovo + ")");
+                    lblLevelUpTitulo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2ed573;");
+                    if (nivelNovo < 10) {
+                        lblLevelUpSubtitulo.setText("Faltam " + (10 - nivelNovo) + " níveis para desbloquear o Crítico Gastronômico!");
+                    } else {
+                        lblLevelUpSubtitulo.setText("Sua reputação na cozinha continua crescendo!");
+                        AchievementService.verificarReputacaoNivel10(rootPane);
+                    }
+                }
+
+                boxLevelUp.setScaleX(0.6);
+                boxLevelUp.setScaleY(0.6);
+                ScaleTransition stLevel = new ScaleTransition(Duration.millis(450), boxLevelUp);
+                stLevel.setToX(1.0);
+                stLevel.setToY(1.0);
+                stLevel.setInterpolator(Interpolator.EASE_OUT);
+                stLevel.setDelay(Duration.millis(200));
+                stLevel.play();
+            } else {
+                boxLevelUp.setVisible(false);
+                boxLevelUp.setManaged(false);
+            }
         }
 
         // Exibir painel de resultados com animação de fade in

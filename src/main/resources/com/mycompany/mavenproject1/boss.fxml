@@ -33,7 +33,7 @@
                     <Label text="👑 AVALIAÇÃO DO CRÍTICO GASTRONÔMICO" styleClass="titulo-principal" style="-fx-font-size: 22px; -fx-text-fill: #e67e22;" />
                     <Region HBox.hgrow="ALWAYS" />
                     <Label text="⏱️ Tempo Restante:" styleClass="label-destaque" />
-                    <Label fx:id="lblTempoBoss" text="45s" styleClass="label-destaque" style="-fx-text-fill: #ff4757; -fx-font-size: 22px;" />
+                    <Label fx:id="lblTempoBoss" text="90s" styleClass="label-destaque" style="-fx-text-fill: #ff4757; -fx-font-size: 22px;" />
                     <Button fx:id="btnSom" text="🔊 Som" onAction="#alternarSom" style="-fx-background-color: #3d4554;" />
                     <Button text="↩ Voltar ao Menu" onAction="#voltarAoMenu" style="-fx-background-color: #57606f;" />
                 </children>
@@ -60,7 +60,7 @@
                                 <Label fx:id="lblMensagemCritico" text="Aguardando início do serviço..." style="-fx-text-fill: #eccc68; -fx-font-weight: bold;" />
                             </VBox>
                             <Region HBox.hgrow="ALWAYS" />
-                            <Label fx:id="lblFaseBoss" text="ETAPA 1 DE 3: ENTRADA" style="-fx-text-fill: #ffa502; -fx-font-weight: bold; -fx-font-size: 16px;" />
+                            <Label fx:id="lblFaseBoss" text="ETAPA 1 DE 6: SEQUÊNCIA DO CRÍTICO" style="-fx-text-fill: #ffa502; -fx-font-weight: bold; -fx-font-size: 16px;" />
                         </HBox>
                         
                         <Label fx:id="lblNomePratoCritico" text="1. Salada Gourmet Real" styleClass="label-destaque" style="-fx-font-size: 16px; -fx-text-fill: #2ed573;" />

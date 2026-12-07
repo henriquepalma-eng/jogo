@@ -41,8 +41,9 @@ public class JogadorDAO {
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     Jogador novo = extrairJogador(rs);
-                    // Inicializar upgrades padrão para o novo jogador
+                    // Inicializar upgrades padrão e consumíveis iniciais para o novo jogador
                     inicializarUpgradesJogador(novo.getId(), conn);
+                    inicializarInventarioInicial(novo.getId(), conn);
                     return novo;
                 }
             }
@@ -91,6 +92,17 @@ public class JogadorDAO {
             stmt.executeUpdate();
         } catch (SQLException e) {
             System.err.println("Erro ao inicializar upgrades: " + e.getMessage());
+        }
+    }
+
+    private void inicializarInventarioInicial(int jogadorId, Connection conn) {
+        String sql = "INSERT INTO jogador_inventario (jogador_id, item_id, quantidade) " +
+                     "SELECT ?, id, 1 FROM itens WHERE tipo = 'CONSUMIVEL' ON CONFLICT DO NOTHING";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, jogadorId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("Erro ao inicializar inventário inicial: " + e.getMessage());
         }
     }
 

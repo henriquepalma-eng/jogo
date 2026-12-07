@@ -262,8 +262,8 @@ public class GameplayController implements Initializable {
     }
 
     private void atualizarTick() {
-        // Decrementa paciência dos clientes
-        double delta = 0.5;
+        // Decrementa paciência dos clientes (50% mais lento com Café Expresso Turbo ativo)
+        double delta = (cafeSegundosRestantes > 0) ? 0.25 : 0.5;
         for (int i = 0; i < 3; i++) {
             Cliente c = slotsClientes[i];
             if (c != null && !c.isAtendido() && !c.isDesistiu()) {
@@ -554,7 +554,7 @@ public class GameplayController implements Initializable {
             cafeSegundosRestantes += 15;
             if (btnUsarCafe != null) animarCliqueBotao(btnUsarCafe);
             SoundManager.playSucesso();
-            lblMensagemStatus.setText("☕ Café Expresso ativado! Pontos em 2x por " + cafeSegundosRestantes + "s!");
+            lblMensagemStatus.setText("☕ Café Expresso ativado! 2x Pontos e paciência 50% mais lenta por " + cafeSegundosRestantes + "s!");
             atualizarBotoesConsumiveis();
             atualizarIndicadoresDinamicos();
         }
@@ -627,7 +627,7 @@ public class GameplayController implements Initializable {
 
         if (lblBuffAtivo != null) {
             List<String> buffs = new ArrayList<>();
-            if (cafeSegundosRestantes > 0) buffs.add("☕ 2x Pts (" + cafeSegundosRestantes + "s)");
+            if (cafeSegundosRestantes > 0) buffs.add("☕ Turbo (" + cafeSegundosRestantes + "s)");
             if (temperoDouradoAtivo) buffs.add("🧂 2x Moedas");
             boolean temBuff = !buffs.isEmpty();
             lblBuffAtivo.setVisible(temBuff);
@@ -640,7 +640,7 @@ public class GameplayController implements Initializable {
 
     @FXML
     private void abrirInventario() {
-        App.abrirInventario();
+        App.abrirInventario(this::carregarConsumiveis);
     }
 
     @FXML

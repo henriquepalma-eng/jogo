@@ -58,6 +58,10 @@ public class App extends Application {
      * "O inventário deverá abrir em uma nova janela (Stage separado)."
      */
     public static void abrirInventario() {
+        abrirInventario(null);
+    }
+
+    public static void abrirInventario(Runnable onClose) {
         try {
             if (inventarioStage == null) {
                 inventarioStage = new Stage();
@@ -77,7 +81,12 @@ public class App extends Application {
                     invScene.getStylesheets().add(css);
                 }
                 inventarioStage.setScene(invScene);
-                inventarioStage.setOnCloseRequest(e -> inventarioStage = null);
+                inventarioStage.setOnHidden(e -> {
+                    inventarioStage = null;
+                    if (onClose != null) {
+                        onClose.run();
+                    }
+                });
             }
             inventarioStage.show();
             inventarioStage.toFront();

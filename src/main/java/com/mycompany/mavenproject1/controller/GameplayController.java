@@ -1,8 +1,10 @@
 package com.mycompany.mavenproject1.controller;
 
 import com.mycompany.mavenproject1.App;
+import com.mycompany.mavenproject1.dao.ItemDAO;
 import com.mycompany.mavenproject1.dao.PartidaDAO;
 import com.mycompany.mavenproject1.model.Cliente;
+import com.mycompany.mavenproject1.model.Item;
 import com.mycompany.mavenproject1.model.Jogador;
 import com.mycompany.mavenproject1.model.Partida;
 import com.mycompany.mavenproject1.model.Pedido;
@@ -39,6 +41,9 @@ public class GameplayController implements Initializable {
     @FXML private Label lblMoedasRun;
     @FXML private Label lblClientesAtendidos;
     @FXML private Label lblMensagemStatus;
+    @FXML private Label lblCombo;
+    @FXML private Label lblBuffAtivo;
+    @FXML private Label lblRushHour;
     @FXML private Button btnSom;
 
     // Clientes no Balcão
@@ -68,6 +73,10 @@ public class GameplayController implements Initializable {
     @FXML private Button btnLimparPrato;
     @FXML private Button btnIng1, btnIng2, btnIng3, btnIng4, btnIng5, btnIng6, btnIng7, btnIng8;
 
+    // Consumíveis Rápidos
+    @FXML private Button btnUsarCafe, btnUsarSobremesa, btnUsarTempero;
+    @FXML private Label lblBtnCafe, lblBtnSobremesa, lblBtnTempero;
+
     // Painel de Fim de Run
     @FXML private VBox painelFimRun;
     @FXML private Label lblResumoTitulo;
@@ -77,12 +86,20 @@ public class GameplayController implements Initializable {
 
     private final GameContext context = GameContext.getInstance();
     private final PartidaDAO partidaDAO = new PartidaDAO();
+    private final ItemDAO itemDAO = new ItemDAO();
 
     private Timeline gameLoop;
     private int tempoRestanteSegundos = 60;
     private int pontuacaoTotal = 0;
     private int moedasGanhasRun = 0;
     private int clientesAtendidosCount = 0;
+    private int comboAtual = 0;
+
+    // Buffs de Consumíveis na Run
+    private int cafeSegundosRestantes = 0;
+    private boolean temperoDouradoAtivo = false;
+    private int qtdCafe = 0, qtdSobremesa = 0, qtdTempero = 0;
+    private int idCafe = 0, idSobremesa = 0, idTempero = 0;
 
     private final List<String> pratoAtual = new ArrayList<>();
     private final Cliente[] slotsClientes = new Cliente[3];
@@ -149,6 +166,18 @@ public class GameplayController implements Initializable {
                 limparPrato();
                 event.consume();
                 return;
+            case Z:
+                usarCafe();
+                event.consume();
+                return;
+            case X:
+                usarSobremesa();
+                event.consume();
+                return;
+            case C:
+                usarTempero();
+                event.consume();
+                return;
             default:
                 return;
         }
@@ -174,10 +203,16 @@ public class GameplayController implements Initializable {
         pontuacaoTotal = 0;
         moedasGanhasRun = 0;
         clientesAtendidosCount = 0;
+        comboAtual = 0;
+        cafeSegundosRestantes = 0;
+        temperoDouradoAtivo = false;
         pratoAtual.clear();
         listPratoMontado.getItems().clear();
         painelFimRun.setVisible(false);
         lblMensagemStatus.setText("Prepare os pedidos antes que a paciência do cliente acabe!");
+
+        carregarConsumiveis();
+        atualizarIndicadoresDinamicos();
 
         // Inicializar clientes nos slots
         for (int i = 0; i < 3; i++) {
@@ -192,6 +227,40 @@ public class GameplayController implements Initializable {
         gameLoop.play();
     }
 
+    private void carregarConsumiveis() {
+        qtdCafe = 0;
+        qtdSobremesa = 0;
+        qtdTempero = 0;
+        Jogador j = context.getJogadorLogado();
+        if (j != null) {
+            List<Item> itens = itemDAO.listarInventarioJogador(j.getId());
+            for (Item item : itens) {
+                if ("cafe_espresso".equals(item.getChave())) {
+                    idCafe = item.getId();
+                    qtdCafe = item.getQuantidade();
+                } else if ("sobremesa_cortesia".equals(item.getChave())) {
+                    idSobremesa = item.getId();
+                    qtdSobremesa = item.getQuantidade();
+                } else if ("tempero_dourado".equals(item.getChave())) {
+                    idTempero = item.getId();
+                    qtdTempero = item.getQuantidade();
+                }
+            }
+        }
+        atualizarBotoesConsumiveis();
+    }
+
+    private void atualizarBotoesConsumiveis() {
+        if (lblBtnCafe != null) lblBtnCafe.setText("☕ Café 2x Pts (" + qtdCafe + ")");
+        if (btnUsarCafe != null) btnUsarCafe.setDisable(qtdCafe <= 0);
+
+        if (lblBtnSobremesa != null) lblBtnSobremesa.setText("🍰 +50% Paciência (" + qtdSobremesa + ")");
+        if (btnUsarSobremesa != null) btnUsarSobremesa.setDisable(qtdSobremesa <= 0);
+
+        if (lblBtnTempero != null) lblBtnTempero.setText("🧂 2x Moedas (" + qtdTempero + ")");
+        if (btnUsarTempero != null) btnUsarTempero.setDisable(qtdTempero <= 0);
+    }
+
     private void atualizarTick() {
         // Decrementa paciência dos clientes
         double delta = 0.5;
@@ -201,7 +270,8 @@ public class GameplayController implements Initializable {
                 c.decrementarPaciencia(delta);
                 if (c.isDesistiu()) {
                     SoundManager.playClienteSaiu();
-                    lblMensagemStatus.setText("Um cliente cansou de esperar e foi embora!");
+                    comboAtual = 0;
+                    lblMensagemStatus.setText("Um cliente cansou de esperar e foi embora! Combo zerado!");
                     gerarNovoCliente(i);
                 }
             }
@@ -210,8 +280,11 @@ public class GameplayController implements Initializable {
         // Atualiza timer da run a cada 2 ticks (1 segundo)
         if (System.currentTimeMillis() % 1000 < 550) {
             tempoRestanteSegundos--;
+            if (cafeSegundosRestantes > 0) {
+                cafeSegundosRestantes--;
+            }
             lblTempo.setText(tempoRestanteSegundos + "s");
-            
+
             // Efeito visual no timer nos últimos 10 segundos
             if (tempoRestanteSegundos <= 10 && tempoRestanteSegundos > 0) {
                 lblTempo.setStyle("-fx-text-fill: #ff3838; -fx-font-size: 24px; -fx-font-weight: bold;");
@@ -225,6 +298,7 @@ public class GameplayController implements Initializable {
             }
         }
 
+        atualizarIndicadoresDinamicos();
         atualizarVisualClientes();
         atualizarPlacar();
     }
@@ -326,9 +400,19 @@ public class GameplayController implements Initializable {
         VBox boxSlot = (slot == 0) ? boxCliente1 : (slot == 1) ? boxCliente2 : boxCliente3;
 
         if (c.getPedido().verificarReceita(pratoAtual)) {
-            // Sucesso!
-            int moedas = (int) (c.getPedido().getRecompensaMoedas() * bonusGorjeta);
-            int pontos = (int) (c.getPedido().getRecompensaPontos() * bonusVelocidade);
+            // Sucesso! Incrementa combo e calcula multiplicadores
+            comboAtual++;
+            double multCombo = 1.0 + Math.min(comboAtual - 1, 4) * 0.25;
+            double multRush = (tempoRestanteSegundos <= 20) ? 2.0 : 1.0;
+            double multTempero = temperoDouradoAtivo ? 2.0 : 1.0;
+            double multCafe = (cafeSegundosRestantes > 0) ? 2.0 : 1.0;
+
+            int moedas = (int) Math.round(c.getPedido().getRecompensaMoedas() * bonusGorjeta * multCombo * multRush * multTempero);
+            int pontos = (int) Math.round(c.getPedido().getRecompensaPontos() * bonusVelocidade * multCombo * multCafe);
+
+            if (temperoDouradoAtivo) {
+                temperoDouradoAtivo = false;
+            }
 
             moedasGanhasRun += moedas;
             pontuacaoTotal += pontos;
@@ -342,15 +426,19 @@ public class GameplayController implements Initializable {
             AchievementService.verificarPrimeiroPrato(boxSlot);
             AchievementService.verificarAtendimentos(clientesAtendidosCount, boxSlot);
 
-            lblMensagemStatus.setText("✅ Sucesso! Pedido de " + c.getNome() + " entregue com perfeição! (+" + moedas + " Moedas)");
+            String infoCombo = comboAtual >= 2 ? " | 🔥 Combo x" + comboAtual + "!" : "";
+            lblMensagemStatus.setText("✅ Pedido de " + c.getNome() + " entregue! (+" + moedas + " Moedas)" + infoCombo);
             limparPrato();
             gerarNovoCliente(slot);
+            atualizarIndicadoresDinamicos();
             atualizarPlacar();
         } else {
-            // Tremor de erro visual na caixa do cliente e som de erro
+            // Tremor de erro visual na caixa do cliente, zera combo e som de erro
+            comboAtual = 0;
             aplicarTremorErro(boxSlot);
             SoundManager.playErro();
-            lblMensagemStatus.setText("❌ Ops! A receita que você montou não combina com o pedido desse cliente!");
+            atualizarIndicadoresDinamicos();
+            lblMensagemStatus.setText("❌ Receita incorreta! Combo zerado!");
         }
     }
 
@@ -452,6 +540,102 @@ public class GameplayController implements Initializable {
     private void voltarAoMenu() throws IOException {
         if (gameLoop != null) gameLoop.stop();
         App.setRoot("menu");
+    }
+
+    @FXML
+    private void usarCafe() {
+        if (qtdCafe <= 0) {
+            lblMensagemStatus.setText("Você não tem Café Expresso Turbo! Compre na Loja.");
+            return;
+        }
+        Jogador j = context.getJogadorLogado();
+        if (j != null && itemDAO.consumirItemInventario(j.getId(), idCafe)) {
+            qtdCafe--;
+            cafeSegundosRestantes += 15;
+            if (btnUsarCafe != null) animarCliqueBotao(btnUsarCafe);
+            SoundManager.playSucesso();
+            lblMensagemStatus.setText("☕ Café Expresso ativado! Pontos em 2x por " + cafeSegundosRestantes + "s!");
+            atualizarBotoesConsumiveis();
+            atualizarIndicadoresDinamicos();
+        }
+    }
+
+    @FXML
+    private void usarSobremesa() {
+        if (qtdSobremesa <= 0) {
+            lblMensagemStatus.setText("Você não tem Sobremesa de Cortesia! Compre na Loja.");
+            return;
+        }
+        Jogador j = context.getJogadorLogado();
+        if (j != null && itemDAO.consumirItemInventario(j.getId(), idSobremesa)) {
+            qtdSobremesa--;
+            for (Cliente c : slotsClientes) {
+                if (c != null) {
+                    c.restaurarPaciencia(0.50);
+                }
+            }
+            if (btnUsarSobremesa != null) animarCliqueBotao(btnUsarSobremesa);
+            SoundManager.playSucesso();
+            lblMensagemStatus.setText("🍰 Sobremesa servida! +50% de paciência para todos os clientes!");
+            atualizarBotoesConsumiveis();
+            atualizarVisualClientes();
+        }
+    }
+
+    @FXML
+    private void usarTempero() {
+        if (qtdTempero <= 0) {
+            lblMensagemStatus.setText("Você não tem Tempero Dourado! Compre na Loja.");
+            return;
+        }
+        if (temperoDouradoAtivo) {
+            lblMensagemStatus.setText("🧂 Tempero Dourado já está pronto para o próximo prato!");
+            return;
+        }
+        Jogador j = context.getJogadorLogado();
+        if (j != null && itemDAO.consumirItemInventario(j.getId(), idTempero)) {
+            qtdTempero--;
+            temperoDouradoAtivo = true;
+            if (btnUsarTempero != null) animarCliqueBotao(btnUsarTempero);
+            SoundManager.playSucesso();
+            lblMensagemStatus.setText("🧂 Tempero Dourado aplicado! Próximo prato rende 2x Moedas!");
+            atualizarBotoesConsumiveis();
+            atualizarIndicadoresDinamicos();
+        }
+    }
+
+    private void atualizarIndicadoresDinamicos() {
+        if (lblCombo != null) {
+            if (comboAtual >= 2) {
+                lblCombo.setText("🔥 COMBO x" + comboAtual);
+                lblCombo.setStyle("-fx-background-color: #e67e22; -fx-text-fill: #1e272e; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 4px 10px; -fx-background-radius: 6px;");
+            } else {
+                lblCombo.setText("Combo: x1");
+                lblCombo.setStyle("-fx-background-color: #2f3542; -fx-text-fill: #a4b0be; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 4px 10px; -fx-background-radius: 6px; -fx-border-color: #57606f; -fx-border-radius: 6px;");
+            }
+        }
+
+        if (lblRushHour != null) {
+            boolean isRush = tempoRestanteSegundos <= 20 && tempoRestanteSegundos > 0;
+            lblRushHour.setVisible(isRush);
+            lblRushHour.setManaged(isRush);
+            if (isRush) {
+                boolean piscar = (System.currentTimeMillis() / 350) % 2 == 0;
+                lblRushHour.setStyle("-fx-background-color: " + (piscar ? "#ff4757" : "#ffa502") + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 4px 10px; -fx-background-radius: 6px;");
+            }
+        }
+
+        if (lblBuffAtivo != null) {
+            List<String> buffs = new ArrayList<>();
+            if (cafeSegundosRestantes > 0) buffs.add("☕ 2x Pts (" + cafeSegundosRestantes + "s)");
+            if (temperoDouradoAtivo) buffs.add("🧂 2x Moedas");
+            boolean temBuff = !buffs.isEmpty();
+            lblBuffAtivo.setVisible(temBuff);
+            lblBuffAtivo.setManaged(temBuff);
+            if (temBuff) {
+                lblBuffAtivo.setText(String.join(" | ", buffs));
+            }
+        }
     }
 
     @FXML

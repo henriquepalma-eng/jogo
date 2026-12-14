@@ -18,6 +18,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
@@ -48,6 +50,7 @@ public class GameplayController implements Initializable {
 
     // Clientes no Balcão
     @FXML private VBox boxCliente1;
+    @FXML private ImageView imgCliente1;
     @FXML private Label lblNomeCliente1;
     @FXML private Label lblPratoCliente1;
     @FXML private Label lblIngredientesCliente1;
@@ -55,6 +58,7 @@ public class GameplayController implements Initializable {
     @FXML private Button btnAtenderCliente1;
 
     @FXML private VBox boxCliente2;
+    @FXML private ImageView imgCliente2;
     @FXML private Label lblNomeCliente2;
     @FXML private Label lblPratoCliente2;
     @FXML private Label lblIngredientesCliente2;
@@ -62,6 +66,7 @@ public class GameplayController implements Initializable {
     @FXML private Button btnAtenderCliente2;
 
     @FXML private VBox boxCliente3;
+    @FXML private ImageView imgCliente3;
     @FXML private Label lblNomeCliente3;
     @FXML private Label lblPratoCliente3;
     @FXML private Label lblIngredientesCliente3;
@@ -317,15 +322,34 @@ public class GameplayController implements Initializable {
         atualizarPlacar();
     }
 
+    private static final String[][] TIPOS_CLIENTES = {
+        {"Cliente Apressado", "cliente_apressado.png"},
+        {"Estudante Faminto", "cliente_estudante.png"},
+        {"Gourmet Exigente", "cliente_gourmet.png"},
+        {"Turista Curioso", "cliente_turista.png"},
+        {"Trabalhador no Almoço", "cliente_trabalhador.png"},
+        {"Influencer Gastronômico", "cliente_influencer.png"},
+        {"Vovó Simpática", "cliente_vovo.png"}
+    };
+    private final Map<String, Image> cacheImagensClientes = new HashMap<>();
+
     private void gerarNovoCliente(int slot) {
         List<Pedido> cardapio = criarCardapio();
         Pedido pedidoEscolhido = cardapio.get(random.nextInt(cardapio.size()));
 
-        String[] nomes = {"Cliente Apressado", "Estudante Faminto", "Gourmet Exigente", "Turista Curioso", "Trabalhador no Almoço"};
-        String nome = nomes[random.nextInt(nomes.length)];
+        String[] tipo = TIPOS_CLIENTES[random.nextInt(TIPOS_CLIENTES.length)];
+        String nome = tipo[0];
+        String sprite = tipo[1];
 
         double pacienciaBase = pedidoEscolhido.getTempoMaximo() * bonusPaciencia;
-        slotsClientes[slot] = new Cliente(nome, "🧑‍🍳", pedidoEscolhido, pacienciaBase);
+        slotsClientes[slot] = new Cliente(nome, sprite, pedidoEscolhido, pacienciaBase);
+    }
+
+    private Image obterImagemCliente(String nomeArquivo) {
+        return cacheImagensClientes.computeIfAbsent(nomeArquivo, arquivo -> {
+            URL url = getClass().getResource("/com/mycompany/mavenproject1/assets/" + arquivo);
+            return url != null ? new Image(url.toExternalForm()) : null;
+        });
     }
 
     private List<Pedido> criarCardapio() {
@@ -339,14 +363,20 @@ public class GameplayController implements Initializable {
     }
 
     private void atualizarVisualClientes() {
-        atualizarSlotVisual(boxCliente1, lblNomeCliente1, lblPratoCliente1, lblIngredientesCliente1, barPaciencia1, slotsClientes[0]);
-        atualizarSlotVisual(boxCliente2, lblNomeCliente2, lblPratoCliente2, lblIngredientesCliente2, barPaciencia2, slotsClientes[1]);
-        atualizarSlotVisual(boxCliente3, lblNomeCliente3, lblPratoCliente3, lblIngredientesCliente3, barPaciencia3, slotsClientes[2]);
+        atualizarSlotVisual(boxCliente1, imgCliente1, lblNomeCliente1, lblPratoCliente1, lblIngredientesCliente1, barPaciencia1, slotsClientes[0]);
+        atualizarSlotVisual(boxCliente2, imgCliente2, lblNomeCliente2, lblPratoCliente2, lblIngredientesCliente2, barPaciencia2, slotsClientes[1]);
+        atualizarSlotVisual(boxCliente3, imgCliente3, lblNomeCliente3, lblPratoCliente3, lblIngredientesCliente3, barPaciencia3, slotsClientes[2]);
     }
 
-    private void atualizarSlotVisual(VBox box, Label lblNome, Label lblPrato, Label lblIngredientes, ProgressBar bar, Cliente c) {
+    private void atualizarSlotVisual(VBox box, ImageView imgCliente, Label lblNome, Label lblPrato, Label lblIngredientes, ProgressBar bar, Cliente c) {
         if (c != null) {
             box.setDisable(false);
+            if (imgCliente != null) {
+                Image sprite = obterImagemCliente(c.getIcone());
+                if (sprite != null && imgCliente.getImage() != sprite) {
+                    imgCliente.setImage(sprite);
+                }
+            }
             lblNome.setText(c.getNome());
             lblPrato.setText(c.getPedido().getNomePrato());
             lblIngredientes.setText(String.join(" + ", c.getPedido().getIngredientes()));

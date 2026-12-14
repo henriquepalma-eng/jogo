@@ -80,7 +80,7 @@
                         <!-- Slot 1 -->
                         <VBox fx:id="boxCliente1" spacing="4.0" styleClass="card-cliente" HBox.hgrow="ALWAYS" alignment="CENTER">
                             <HBox alignment="CENTER" spacing="8.0">
-                                <ImageView fitHeight="36.0" fitWidth="36.0" preserveRatio="true">
+                                <ImageView fx:id="imgCliente1" fitHeight="36.0" fitWidth="36.0" preserveRatio="true">
                                     <image>
                                         <Image url="@assets/cliente_apressado.png" />
                                     </image>
@@ -106,7 +106,7 @@
                         <!-- Slot 2 -->
                         <VBox fx:id="boxCliente2" spacing="4.0" styleClass="card-cliente" HBox.hgrow="ALWAYS" alignment="CENTER">
                             <HBox alignment="CENTER" spacing="8.0">
-                                <ImageView fitHeight="36.0" fitWidth="36.0" preserveRatio="true">
+                                <ImageView fx:id="imgCliente2" fitHeight="36.0" fitWidth="36.0" preserveRatio="true">
                                     <image>
                                         <Image url="@assets/cliente_apressado.png" />
                                     </image>
@@ -132,7 +132,7 @@
                         <!-- Slot 3 -->
                         <VBox fx:id="boxCliente3" spacing="4.0" styleClass="card-cliente" HBox.hgrow="ALWAYS" alignment="CENTER">
                             <HBox alignment="CENTER" spacing="8.0">
-                                <ImageView fitHeight="36.0" fitWidth="36.0" preserveRatio="true">
+                                <ImageView fx:id="imgCliente3" fitHeight="36.0" fitWidth="36.0" preserveRatio="true">
                                     <image>
                                         <Image url="@assets/cliente_apressado.png" />
                                     </image>
